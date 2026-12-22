@@ -7,9 +7,11 @@
     <style>
         :root {
             --bg-primary: #0A1628;
+            --bg-dashboard: #0B132B;
             --text-primary: #F8FAFC;
             --text-secondary: #94A3B8;
-            --accent-primary: #3B82F6;
+            --accent-cyan: #06B6D4;
+            --accent-blue: #3B82F6;
             --thunder-flash: rgba(255, 255, 255, 0.95);
         }
 
@@ -24,6 +26,7 @@
             overflow: hidden;
         }
 
+        /* 1. Empty Start & Splash */
         #splash-screen {
             position: fixed;
             top: 0;
@@ -39,6 +42,7 @@
             transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
         }
 
+        /* 4. Thunder Flash */
         .lightning-flash {
             position: absolute;
             width: 100%;
@@ -46,7 +50,7 @@
             background-color: var(--thunder-flash);
             opacity: 0;
             pointer-events: none;
-            animation: thunderFlash 0.35s ease-in-out 1.2s forwards;
+            animation: thunderFlash 0.35s ease-in-out 2.2s forwards;
         }
 
         @keyframes thunderFlash {
@@ -66,6 +70,7 @@
             z-index: 1;
         }
 
+        /* 2. Shield Assembly */
         .logo-assembly {
             position: relative;
             width: 150px;
@@ -80,33 +85,24 @@
             width: 100%;
             height: 100%;
             clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(6, 182, 212, 0.1));
-            border: 1px solid rgba(192, 200, 212, 0.4);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(6, 182, 212, 0.15));
+            border: 1px solid rgba(192, 200, 212, 0.5);
             opacity: 0;
             animation: assemblePiece 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        .shield-segment:nth-child(1) {
-            transform: translateY(-30px) scale(0.7);
-            animation-delay: 0.5s;
-        }
-        .shield-segment:nth-child(2) {
-            transform: translateX(30px) scale(0.7);
-            animation-delay: 0.65s;
-        }
-        .shield-segment:nth-child(3) {
-            transform: translateY(30px) scale(0.7);
-            animation-delay: 0.8s;
-        }
-        .shield-segment:nth-child(4) {
-            transform: translateX(-30px) scale(0.7);
-            animation-delay: 0.95s;
-        }
+        .shield-segment:nth-child(1) { transform: translateY(-35px) scale(0.65); animation-delay: 0.6s; }
+        .shield-segment:nth-child(2) { transform: translateX(35px) translateY(-15px) scale(0.65); animation-delay: 0.85s; }
+        .shield-segment:nth-child(3) { transform: translateX(25px) translateY(30px) scale(0.65); animation-delay: 1.1s; }
+        .shield-segment:nth-child(4) { transform: translateX(-25px) translateY(30px) scale(0.65); animation-delay: 1.35s; }
+        .shield-segment:nth-child(5) { transform: translateX(-35px) translateY(-15px) scale(0.65); animation-delay: 1.6s; }
+        .shield-segment:nth-child(6) { transform: scale(0.7); animation-delay: 1.85s; }
 
         @keyframes assemblePiece {
             0% {
                 opacity: 0;
-                filter: blur(10px);
+                filter: blur(12px);
+                transform: scale(0.4);
             }
             100% {
                 opacity: 1;
@@ -115,6 +111,7 @@
             }
         }
 
+        /* 3. Metallic R */
         .logo-text {
             position: relative;
             font-size: 3.5rem;
@@ -123,7 +120,7 @@
             text-shadow: 0 0 35px rgba(59, 130, 246, 0.8);
             opacity: 0;
             transform: scale(0.3);
-            animation: emergeR 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+            animation: emergeR 0.45s cubic-bezier(0.16, 1, 0.3, 1) 2.0s forwards;
         }
 
         @keyframes emergeR {
@@ -137,6 +134,7 @@
             }
         }
 
+        /* 5, 6, 7. Reveal & Thunder Flash */
         .text-container {
             position: relative;
             display: flex;
@@ -145,13 +143,13 @@
             gap: 0.75rem;
             opacity: 0;
             transform: scale(0.9);
-            animation: revealText 0.6s ease-out 1.7s forwards;
+            animation: revealText 0.6s ease-out 2.8s forwards;
         }
 
         @keyframes revealText {
             0% {
                 opacity: 0;
-                transform: scale(0.9) translateY(10px);
+                transform: scale(0.85) translateY(15px);
             }
             100% {
                 opacity: 1;
@@ -160,59 +158,96 @@
         }
 
         .brand-name {
-            font-size: 2rem;
+            font-size: 2.2rem;
             font-weight: 800;
-            letter-spacing: 0.25em;
+            letter-spacing: 0.15em;
             color: #F8FAFC;
+            text-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
         }
 
         .tagline {
-            font-size: 0.95rem;
-            letter-spacing: 0.25em;
+            font-size: 1rem;
+            letter-spacing: 0.3em;
             text-transform: uppercase;
-            color: var(--text-secondary);
+            color: var(--accent-cyan);
+            font-weight: 600;
         }
 
-        /* Ambient thunder flash for text reveal */
-        .ambient-thunder {
-            position: absolute;
-            top: 20%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(59,130,246,0.6) 0%, rgba(59,130,246,0) 70%);
-            opacity: 0;
-            animation: ambientFlash 0.8s ease-in-out 1.7s forwards;
-        }
-
-        @keyframes ambientFlash {
-            0% { opacity: 0; }
-            50% { opacity: 0.9; }
-            100% { opacity: 0; }
-        }
-
+        /* Main Dashboard (Navy theme) */
         #main-content {
-            padding: 4rem 2rem;
-            max-width: 1000px;
+            padding: 2rem;
+            max-width: 1200px;
             margin: 0 auto;
             opacity: 0;
             transition: opacity 0.8s ease-in;
+            height: 100vh;
+            box-sizing: border-box;
+            background-color: var(--bg-dashboard);
+            overflow-y: auto;
         }
 
         #main-content.visible {
             opacity: 1;
+            overflow: auto;
+        }
+
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-title {
+            font-size: 1.5rem;
+            letter-spacing: 0.1em;
+            color: var(--accent-cyan);
+        }
+
+        .btn-replay {
+            background: transparent;
+            border: 1px solid var(--accent-blue);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-replay:hover {
+            background: var(--accent-blue);
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+
+        .card h3 {
+            color: var(--accent-cyan);
+            margin-top: 0;
         }
     </style>
 </head>
 <body>
 
+    <!-- Startup Animation Screen -->
     <div id="splash-screen">
         <div class="lightning-flash"></div>
-        <div class="ambient-thunder"></div>
         <div class="splash-content">
             <div class="logo-assembly">
+                <div class="shield-segment"></div>
+                <div class="shield-segment"></div>
                 <div class="shield-segment"></div>
                 <div class="shield-segment"></div>
                 <div class="shield-segment"></div>
@@ -227,13 +262,31 @@
         </div>
     </div>
 
+    <!-- Main Dashboard -->
     <div id="main-content">
-        <h1>Welcome to WISE-HUB</h1>
-        <p>Your Smart Study Notes platform.</p>
+        <header class="nav-header">
+            <div class="dashboard-title">WISE-HUB DASHBOARD</div>
+            <button class="btn-replay" onclick="replayAnimation()">Replay Animation</button>
+        </header>
+
+        <section class="grid-cards">
+            <div class="card">
+                <h3>Smart Notes</h3>
+                <p>Semester-wise notes, search, and bookmarks.</p>
+            </div>
+            <div class="card">
+                <h3>Lab Guides</h3>
+                <p>C, Java, Python, SQL & Web Tech snippets.</p>
+            </div>
+            <div class="card">
+                <h3>Career Links</h3>
+                <p>Free portals and internship resources.</p>
+            </div>
+        </section>
     </div>
 
     <script>
-        window.addEventListener('DOMContentLoaded', () => {
+        function runIntro() {
             const hasSeenIntro = sessionStorage.getItem('introShown');
             const splash = document.getElementById('splash-screen');
             const main = document.getElementById('main-content');
@@ -249,10 +302,17 @@
                     document.documentElement.style.overflow = 'auto';
                     setTimeout(() => {
                         main.classList.add('visible');
-                    }, 200);
-                }, 4500);
+                    }, 500);
+                }, 5500);
             }
-        });
+        }
+
+        function replayAnimation() {
+            sessionStorage.removeItem('introShown');
+            window.location.reload();
+        }
+
+        window.addEventListener('DOMContentLoaded', runIntro);
     </script>
 </body>
 </html>

@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -699,7 +698,7 @@
       document.getElementById("requestCount").textContent = requests.length;
     }
 
-    /* ================= IRCN MAN SPLASH SEQUENCE ================= -->
+    /* ================= IRCN MAN SPLASH SEQUENCE ================= */
     function startSplash() {
       splashTimers.forEach(clearTimeout);
       splashTimers = [];
@@ -773,7 +772,7 @@
       document.getElementById("splash").classList.add("done");
     }
 
-    /* ================= RENDER DEFS ================= -->
+    /* ================= RENDER DEFS ================= */
     function renderNotes() {
       const q = document.getElementById("noteSearch").value.trim().toLowerCase();
       const sem = document.getElementById("semFilter").value;
@@ -889,7 +888,7 @@
       showToast("Request cleared");
     }
 
-    /* ================= EVENTS ================= -->
+    /* ================= EVENTS ================= */
     document.getElementById("skipBtn").addEventListener("click", finishSplash);
     document.getElementById("replayBtn").addEventListener("click", startSplash);
     document.getElementById("noteSearch").addEventListener("input", renderNotes);

@@ -9,20 +9,19 @@
       --bg-primary: #0A1628;
       --bg-dashboard: #0B132B;
       --bg-card: #111D38;
-      --border: rgba(148, 163, 184, 0.18);
+      --bg-modal: #0F1B33;
+      --border: rgba(148, 163, 184, 0.22);
       --text-primary: #F8FAFC;
       --text-secondary: #94A3B8;
       --accent-cyan: #06B6D4;
       --accent-blue: #3B82F6;
-      --thunder: rgba(224, 242, 254, 0.92);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -33,7 +32,6 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      -webkit-tap-highlight-color: transparent;
     }
 
     /* ================= SPLASH & INTRO ================= */
@@ -41,13 +39,13 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: var(--bg-primary);
+      background: radial-gradient(circle at center, #112442 0%, var(--bg-primary) 72%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
 
     #splash.done {
@@ -59,106 +57,122 @@
     .thunder-overlay {
       position: absolute;
       inset: 0;
-      background: var(--thunder);
+      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(125,211,252,0.55) 45%, rgba(6,182,212,0.18) 100%);
       opacity: 0;
       pointer-events: none;
-      z-index: 30;
+      z-index: 40;
     }
 
     .thunder-overlay.flash {
-      animation: thunderFlash 0.38s ease-out forwards;
+      animation: thunderStrike 0.42s ease-out forwards;
     }
 
-    @keyframes thunderFlash {
+    @keyframes thunderStrike {
       0% { opacity: 0; }
-      18% { opacity: 0.92; }
-      38% { opacity: 0.12; }
-      60% { opacity: 0.85; }
+      14% { opacity: 0.95; }
+      28% { opacity: 0.12; }
+      48% { opacity: 0.85; }
+      72% { opacity: 0.25; }
       100% { opacity: 0; }
     }
 
-    .assembly-box {
+    .stage {
       position: relative;
-      width: 240px;
-      height: 160px;
+      width: 310px;
+      height: 310px;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 15;
+      transition: opacity 0.45s ease, filter 0.45s ease;
     }
 
-    /* 4 rectangular parts flying in to lock around center */
-    .rect-part {
+    .stage.dim {
+      opacity: 0.14;
+      filter: blur(2px);
+    }
+
+    .geo-svg {
       position: absolute;
-      width: 112px;
-      height: 72px;
-      background: rgba(17, 29, 56, 0.92);
-      border: 1.5px solid var(--accent-cyan);
-      border-radius: 6px;
+      width: 270px;
+      height: 270px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .geo-piece {
+      fill: rgba(17, 29, 56, 0.82);
+      stroke: var(--accent-cyan);
+      stroke-width: 2;
+      stroke-linejoin: round;
       opacity: 0;
-      box-shadow: 0 0 14px rgba(6, 182, 212, 0.22);
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
     }
 
-    .rect-part.p1 { top: 4px; left: 4px; transform: translate(-240px, -160px); }
-    .rect-part.p2 { top: 4px; right: 4px; transform: translate(240px, -160px); }
-    .rect-part.p3 { bottom: 4px; left: 4px; transform: translate(-240px, 160px); }
-    .rect-part.p4 { bottom: 4px; right: 4px; transform: translate(240px, 160px); }
+    .geo-piece.cone-piece {
+      fill: rgba(59, 130, 246, 0.22);
+      stroke: #7DD3FC;
+    }
 
-    .rect-part.locked {
+    .geo-piece.locked {
       opacity: 1;
-      transform: translate(0, 0);
+      transform: translate(0, 0) rotate(0deg) !important;
     }
 
-    .monogram-r {
+    .metallic-r {
       position: absolute;
-      font-size: 62px;
+      font-size: 82px;
       font-weight: 900;
-      background: linear-gradient(135deg, #FFFFFF 0%, #3B82F6 50%, #06B6D4 100%);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: linear-gradient(160deg, #FFFFFF 0%, #CBD5E1 26%, #38BDF8 54%, #0F172A 78%, #E2E8F0 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.75));
       opacity: 0;
-      filter: drop-shadow(0 0 16px rgba(6, 182, 212, 0.65));
-      transition: opacity 0.35s ease;
-      z-index: 20;
+      transform: translate(0, -240px) scale(1.65) rotate(-14deg);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      z-index: 25;
+      pointer-events: none;
     }
 
-    .monogram-r.show {
+    .metallic-r.fly-in {
       opacity: 1;
+      transform: translate(0, 12px) scale(1) rotate(0deg);
     }
 
-    .brand-box {
+    .brand-reveal {
       position: absolute;
       text-align: center;
       opacity: 0;
-      transform: scale(0.96);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-      z-index: 25;
-      background: rgba(17, 29, 56, 0.96);
+      transform: translateY(14px) scale(0.95);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 30;
+      background: rgba(15, 27, 51, 0.96);
       border: 1.5px solid var(--accent-cyan);
-      box-shadow: 0 0 28px rgba(6, 182, 212, 0.32);
-      border-radius: 12px;
-      padding: 24px 36px;
+      box-shadow: 0 0 32px rgba(6, 182, 212, 0.35);
+      border-radius: 14px;
+      padding: 24px 34px;
+      pointer-events: none;
     }
 
-    .brand-box.show {
+    .brand-reveal.show {
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(0) scale(1);
     }
 
     .brand-title {
-      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-size: clamp(1.7rem, 7vw, 2.35rem);
       font-weight: 900;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--text-primary);
-      text-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
     }
 
-    .brand-tagline {
+    .brand-sub {
       margin-top: 8px;
-      font-size: 0.8rem;
-      letter-spacing: 0.34em;
+      font-size: 0.82rem;
+      letter-spacing: 0.32em;
       text-transform: uppercase;
       color: var(--accent-cyan);
       font-weight: 700;
@@ -166,14 +180,14 @@
 
     .skip-btn {
       position: fixed;
-      bottom: 24px;
-      right: 20px;
-      z-index: 40;
-      background: rgba(17, 29, 56, 0.85);
-      color: var(--text-secondary);
+      bottom: 22px;
+      right: 18px;
+      z-index: 50;
+      background: rgba(17, 29, 56, 0.9);
+      color: var(--text-primary);
       border: 1px solid var(--border);
       padding: 8px 16px;
-      border-radius: 9999px;
+      border-radius: 999px;
       font-size: 0.82rem;
       cursor: pointer;
     }
@@ -188,7 +202,7 @@
     }
 
     header {
-      background: rgba(10, 22, 40, 0.96);
+      background: rgba(10, 22, 40, 0.97);
       border-bottom: 1px solid var(--border);
       padding: 14px 18px;
       flex-shrink: 0;
@@ -198,7 +212,7 @@
     }
 
     header strong {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       letter-spacing: 0.14em;
     }
 
@@ -206,20 +220,13 @@
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 18px 16px 36px;
+      padding: 18px 16px 40px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       max-width: 960px;
       width: 100%;
       margin: 0 auto;
-    }
-
-    .section-title {
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
-      color: var(--text-primary);
-      margin-top: 8px;
     }
 
     .card-grid {
@@ -235,25 +242,39 @@
     }
 
     .card {
+      width: 100%;
+      text-align: left;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
-    .card-badge {
+    .card:active {
+      transform: scale(0.98);
+    }
+
+    .card:hover {
+      border-color: var(--accent-cyan);
+      background: #162547;
+    }
+
+    .badge {
       display: inline-block;
       font-size: 0.7rem;
       font-weight: 700;
       padding: 3px 9px;
-      border-radius: 9999px;
-      background: rgba(6, 182, 212, 0.15);
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16);
       color: var(--accent-cyan);
       margin-bottom: 8px;
     }
 
     .card h3 {
-      font-size: 1.02rem;
+      font-size: 1.05rem;
       margin-bottom: 4px;
     }
 
@@ -273,25 +294,107 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
+
+    /* ================= MODAL / DRAWER ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--bg-modal);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 18px 18px 12px 12px;
+      padding: 20px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-primary);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .item-row {
+      background: rgba(17, 29, 56, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .copy-btn {
+      background: rgba(6, 182, 212, 0.18);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
 
-  <!-- SPLASH & INTRO -->
+  <!-- INTRO SPLASH -->
   <div id="splash">
     <div class="thunder-overlay" id="thunder"></div>
 
-    <div class="assembly-box" id="assemblyBox">
-      <div class="rect-part p1" id="p1"></div>
-      <div class="rect-part p2" id="p2"></div>
-      <div class="rect-part p3" id="p3"></div>
-      <div class="rect-part p4" id="p4"></div>
-      <div class="monogram-r" id="monogramR">R</div>
+    <div class="stage" id="stage">
+      <svg class="geo-svg" viewBox="-140 -140 280 280">
+        <!-- 1. Rectangle base -->
+        <rect class="geo-piece" id="gRect" x="-86" y="-22" width="172" height="96" rx="8" />
+        <!-- 2. Left triangle -->
+        <polygon class="geo-piece" id="gTriLeft" points="-86,-22 -122,74 -86,74" />
+        <!-- 3. Right triangle -->
+        <polygon class="geo-piece" id="gTriRight" points="86,-22 122,74 86,74" />
+        <!-- 4. Cone shape (apex + curved base arc) -->
+        <path class="geo-piece cone-piece" id="gCone" d="M 0,-122 L -74,-22 A 74,18 0 0,0 74,-22 Z" />
+      </svg>
+
+      <div class="metallic-r" id="metallicR">R</div>
     </div>
 
-    <div class="brand-box" id="brandBox">
+    <div class="brand-reveal" id="brandReveal">
       <div class="brand-title">WISE-HUB</div>
-      <div class="brand-tagline">TRUST THE PROCESS</div>
+      <div class="brand-sub">TRUST THE PROCESS</div>
     </div>
 
     <button class="skip-btn" id="skipBtn" type="button">Skip</button>
@@ -305,111 +408,241 @@
     </header>
 
     <div class="app-body">
-      <div class="card">
-        <span class="card-badge">STUDENT PORTAL</span>
+      <button class="card" type="button" data-module="portal">
+        <span class="badge">STUDENT PORTAL</span>
         <h3>Welcome to WISE-HUB</h3>
-        <p>Semester notes, lab programs, and verified career resources in one clean app view.</p>
-      </div>
+        <p>Tap any module card to open notes, lab programs, career links, or requests.</p>
+      </button>
 
-      <h2 class="section-title">Quick Modules</h2>
       <div class="card-grid">
-        <div class="card">
-          <span class="card-badge">NOTES</span>
+        <button class="card" type="button" data-module="notes">
+          <span class="badge">NOTES</span>
           <h3>Smart Notes</h3>
-          <p>Organized semester-wise study materials and key exam topics.</p>
-        </div>
-        <div class="card">
-          <span class="card-badge">LABS</span>
+          <p>Semester study summaries, formulas, and unit highlights.</p>
+        </button>
+
+        <button class="card" type="button" data-module="labs">
+          <span class="badge">LABS</span>
           <h3>Lab Guides</h3>
-          <p>Clean C, Java, Python, and SQL programs ready for practice.</p>
-        </div>
-        <div class="card">
-          <span class="card-badge">CAREERS</span>
+          <p>Copyable C, Java, Python, and SQL starter templates.</p>
+        </button>
+
+        <button class="card" type="button" data-module="careers">
+          <span class="badge">CAREERS</span>
           <h3>Career Links</h3>
-          <p>Verified roadmaps, GitHub Student Pack, and coding portals.</p>
-        </div>
-        <div class="card">
-          <span class="card-badge">REQUESTS</span>
+          <p>Roadmaps, portfolios, internships, and practice sets.</p>
+        </button>
+
+        <button class="card" type="button" data-module="requests">
+          <span class="badge">REQUESTS</span>
           <h3>Request Materials</h3>
-          <p>Ask for specific unit notes or lab records anytime.</p>
-        </div>
+          <p>Draft a quick note request for your next study session.</p>
+        </button>
       </div>
     </div>
   </div>
 
-  <script>
-    let splashTimers = [];
+  <!-- INTERACTIVE MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div>
+          <span class="badge" id="modalBadge">MODULE</span>
+          <h2 id="modalTitle">Title</h2>
+        </div>
+        <button class="close-btn" id="closeModalBtn" type="button">Close</button>
+      </div>
+      <p id="modalDesc" style="color: var(--text-secondary); font-size: 0.9rem;"></p>
+      <div class="item-list" id="modalList"></div>
+    </div>
+  </div>
 
-    function clearSplashTimers() {
-      splashTimers.forEach(clearTimeout);
-      splashTimers = [];
+  <script>
+    const MODULES = {
+      portal: {
+        badge: "STUDENT PORTAL",
+        title: "Quick Study Checklist",
+        desc: "Tap copy on any routine item to keep your daily prep organized.",
+        items: [
+          { label: "Revise 1 core concept (25 mins)", copy: "Revise 1 core concept - 25 mins" },
+          { label: "Solve 2 lab problems", copy: "Solve 2 lab problems" },
+          { label: "Update GitHub commit notes", copy: "Update GitHub commit notes" }
+        ]
+      },
+      notes: {
+        badge: "NOTES",
+        title: "Smart Notes",
+        desc: "Core revision topics ready to copy into your notebook.",
+        items: [
+          { label: "Data Structures: Stacks, Queues & Trees", copy: "Data Structures: Stacks, Queues & Trees" },
+          { label: "DBMS: Normalization (1NF, 2NF, 3NF) & ACID", copy: "DBMS: Normalization (1NF, 2NF, 3NF) & ACID" },
+          { label: "OS: Deadlock Conditions & Scheduling", copy: "OS: Deadlock Conditions & Scheduling" }
+        ]
+      },
+      labs: {
+        badge: "LABS",
+        title: "Lab Guides",
+        desc: "Starter snippets for quick lab execution.",
+        items: [
+          { label: "Python: Binary Search", copy: "def binary_search(a, x):\n    l, r = 0, len(a)-1\n    while l <= r:\n        m = (l+r)//2\n        if a[m] == x: return m\n        elif a[m] < x: l = m+1\n        else: r = m-1\n    return -1" },
+          { label: "SQL: Top Dept Salaries", copy: "SELECT dept, MAX(salary) FROM employees GROUP BY dept;" },
+          { label: "C: Swap Using Pointers", copy: "void swap(int *a, int *b){ int t=*a; *a=*b; *b=t; }" }
+        ]
+      },
+      careers: {
+        badge: "CAREERS",
+        title: "Career Links",
+        desc: "Focus tracks for internships and placements.",
+        items: [
+          { label: "Frontend App Shell & Responsive UI", copy: "Frontend App Shell & Responsive UI" },
+          { label: "Backend APIs & SQL Indexing", copy: "Backend APIs & SQL Indexing" },
+          { label: "Resume + 2 Deployed GitHub Projects", copy: "Resume + 2 Deployed GitHub Projects" }
+        ]
+      },
+      requests: {
+        badge: "REQUESTS",
+        title: "Request Materials",
+        desc: "Copy a ready-made request template.",
+        items: [
+          { label: "Request Unit 3 Mindmap & PYQs", copy: "Need WISE-HUB Unit 3 mindmap and previous year questions." },
+          { label: "Request Lab Viva Questions", copy: "Need WISE-HUB lab viva Q&A with short answers." }
+        ]
+      }
+    };
+
+    const PIECE_STARTS = {
+      gRect: "translate(0px, 320px) rotate(12deg)",
+      gTriLeft: "translate(-360px, 140px) rotate(-45deg)",
+      gTriRight: "translate(360px, 140px) rotate(45deg)",
+      gCone: "translate(0px, -360px) rotate(-18deg)"
+    };
+
+    let timers = [];
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
     }
 
     function finishSplash() {
-      clearSplashTimers();
+      clearTimers();
       document.getElementById("splash").classList.add("done");
     }
 
     function triggerSplash() {
-      clearSplashTimers();
+      clearTimers();
 
       const splash = document.getElementById("splash");
-      const parts = [
-        document.getElementById("p1"),
-        document.getElementById("p2"),
-        document.getElementById("p3"),
-        document.getElementById("p4")
-      ];
-      const monogram = document.getElementById("monogramR");
+      const stage = document.getElementById("stage");
+      const rEl = document.getElementById("metallicR");
       const thunder = document.getElementById("thunder");
-      const brandBox = document.getElementById("brandBox");
+      const brand = document.getElementById("brandReveal");
+      const pieces = Array.from(document.querySelectorAll(".geo-piece"));
 
       splash.classList.remove("done");
-      monogram.classList.remove("show");
-      brandBox.classList.remove("show");
+      stage.classList.remove("dim");
+      rEl.classList.remove("fly-in");
+      brand.classList.remove("show");
       thunder.classList.remove("flash");
 
-      parts.forEach((p) => {
-        p.style.opacity = "";
-        p.classList.remove("locked");
+      pieces.forEach((el) => {
+        el.classList.remove("locked");
+        el.style.transition = "none";
+        el.style.opacity = "0";
+        el.style.transform = PIECE_STARTS[el.id] || "translate(0, 0)";
       });
 
-      // 1. Fly in rectangular pieces to center
-      splashTimers.push(setTimeout(() => {
-        parts.forEach((p, idx) => {
-          splashTimers.push(setTimeout(() => {
-            p.classList.add("locked");
-          }, idx * 100));
+      // 1. Rectangle, left triangle, right triangle, and cone assemble into place
+      const order = ["gRect", "gTriLeft", "gTriRight", "gCone"];
+      timers.push(setTimeout(() => {
+        order.forEach((id, idx) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          timers.push(setTimeout(() => {
+            el.style.transition = "transform 0.62s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease";
+            el.classList.add("locked");
+          }, idx * 120));
         });
-      }, 200));
+      }, 120));
 
-      // 2. Show 'R' in center
-      splashTimers.push(setTimeout(() => {
-        monogram.classList.add("show");
-      }, 850));
+      // 2. Metallic 'R' flies into center
+      timers.push(setTimeout(() => {
+        rEl.classList.add("fly-in");
+      }, 860));
 
-      // 3. First thunder flash
-      splashTimers.push(setTimeout(() => {
+      // 3. Dim geometry, thunder flash, reveal WISE-HUB / TRUST THE PROCESS
+      timers.push(setTimeout(() => {
+        stage.classList.add("dim");
+        void thunder.offsetWidth;
         thunder.classList.add("flash");
-      }, 1250));
+      }, 1720));
 
-      // 4. Hide assembly, show WISE-HUB rectangle box after 0.5s
-      splashTimers.push(setTimeout(() => {
-        monogram.classList.remove("show");
-        parts.forEach((p) => { p.style.opacity = "0"; });
-        thunder.classList.remove("flash");
-      }, 1650));
+      timers.push(setTimeout(() => {
+        brand.classList.add("show");
+      }, 1960));
 
-      splashTimers.push(setTimeout(() => {
-        brandBox.classList.add("show");
-        thunder.classList.add("flash");
-      }, 2150));
-
-      // 5. Enter app dashboard
-      splashTimers.push(setTimeout(() => {
+      // 4. Enter dashboard
+      timers.push(setTimeout(() => {
         finishSplash();
-      }, 3600));
+      }, 3480));
     }
+
+    // Modal controls
+    const backdrop = document.getElementById("modalBackdrop");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalList = document.getElementById("modalList");
+
+    function openModule(key) {
+      const data = MODULES[key];
+      if (!data) return;
+      modalBadge.textContent = data.badge;
+      modalTitle.textContent = data.title;
+      modalDesc.textContent = data.desc;
+      modalList.innerHTML = "";
+
+      data.items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+
+        const text = document.createElement("div");
+        text.style.fontSize = "0.86rem";
+        text.textContent = item.label;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(item.copy);
+            btn.textContent = "Copied";
+          } catch {
+            btn.textContent = "Ready";
+          }
+          setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+        });
+
+        row.appendChild(text);
+        row.appendChild(btn);
+        modalList.appendChild(row);
+      });
+
+      backdrop.classList.add("open");
+    }
+
+    function closeModule() {
+      backdrop.classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-module]").forEach((card) => {
+      card.addEventListener("click", () => openModule(card.dataset.module));
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModule);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModule();
+    });
 
     document.getElementById("skipBtn").addEventListener("click", finishSplash);
     document.getElementById("replayBtn").addEventListener("click", triggerSplash);

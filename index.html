@@ -10,7 +10,7 @@
             --text-primary: #F8FAFC;
             --text-secondary: #94A3B8;
             --accent-primary: #3B82F6;
-            --thunder-flash: rgba(255, 255, 255, 0.9);
+            --thunder-flash: rgba(255, 255, 255, 0.95);
         }
 
         body, html {
@@ -21,7 +21,7 @@
             background-color: var(--bg-primary);
             color: var(--text-primary);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            overflow: hidden; /* Prevent scroll during splash */
+            overflow: hidden;
         }
 
         #splash-screen {
@@ -46,14 +46,14 @@
             background-color: var(--thunder-flash);
             opacity: 0;
             pointer-events: none;
-            animation: thunderFlash 0.4s ease-in-out 1.2s forwards;
+            animation: thunderFlash 0.35s ease-in-out 1.2s forwards;
         }
 
         @keyframes thunderFlash {
             0% { opacity: 0; }
-            15% { opacity: 0.9; }
-            30% { opacity: 0.1; }
-            50% { opacity: 0.8; }
+            20% { opacity: 0.95; }
+            40% { opacity: 0.2; }
+            60% { opacity: 0.8; }
             100% { opacity: 0; }
         }
 
@@ -68,46 +68,45 @@
 
         .logo-assembly {
             position: relative;
-            width: 140px;
-            height: 140px;
+            width: 150px;
+            height: 150px;
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
-        /* Piecemeal Hexagon Shield */
         .shield-segment {
             position: absolute;
             width: 100%;
             height: 100%;
             clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(6, 182, 212, 0.1));
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(6, 182, 212, 0.1));
             border: 1px solid rgba(192, 200, 212, 0.4);
             opacity: 0;
             animation: assemblePiece 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .shield-segment:nth-child(1) {
-            transform: translateY(-25px) scale(0.75);
-            animation-delay: 0.2s;
+            transform: translateY(-30px) scale(0.7);
+            animation-delay: 0.5s;
         }
         .shield-segment:nth-child(2) {
-            transform: translateX(25px) scale(0.75);
-            animation-delay: 0.4s;
+            transform: translateX(30px) scale(0.7);
+            animation-delay: 0.65s;
         }
         .shield-segment:nth-child(3) {
-            transform: translateY(25px) scale(0.75);
-            animation-delay: 0.6s;
+            transform: translateY(30px) scale(0.7);
+            animation-delay: 0.8s;
         }
         .shield-segment:nth-child(4) {
-            transform: translateX(-25px) scale(0.75);
-            animation-delay: 0.8s;
+            transform: translateX(-30px) scale(0.7);
+            animation-delay: 0.95s;
         }
 
         @keyframes assemblePiece {
             0% {
                 opacity: 0;
-                filter: blur(8px);
+                filter: blur(10px);
             }
             100% {
                 opacity: 1;
@@ -116,22 +115,21 @@
             }
         }
 
-        /* Central Letter R */
         .logo-text {
             position: relative;
-            font-size: 3.2rem;
+            font-size: 3.5rem;
             font-weight: 800;
             color: #FFFFFF;
-            text-shadow: 0 0 30px rgba(59, 130, 246, 0.7);
+            text-shadow: 0 0 35px rgba(59, 130, 246, 0.8);
             opacity: 0;
-            transform: scale(0.4);
-            animation: emergeR 0.5s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+            transform: scale(0.3);
+            animation: emergeR 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
         }
 
         @keyframes emergeR {
             0% {
                 opacity: 0;
-                transform: scale(0.4);
+                transform: scale(0.3);
             }
             100% {
                 opacity: 1;
@@ -139,17 +137,33 @@
             }
         }
 
-        .brand-name {
-            font-size: 1.8rem;
-            font-weight: 700;
-            letter-spacing: 0.2em;
-            color: #F8FAFC;
+        .text-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
             opacity: 0;
-            animation: fadeInBrand 0.5s ease-out 1.7s forwards;
+            transform: scale(0.9);
+            animation: revealText 0.6s ease-out 1.7s forwards;
         }
 
-        @keyframes fadeInBrand {
-            to { opacity: 1; }
+        @keyframes revealText {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .brand-name {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 0.25em;
+            color: #F8FAFC;
         }
 
         .tagline {
@@ -157,19 +171,28 @@
             letter-spacing: 0.25em;
             text-transform: uppercase;
             color: var(--text-secondary);
+        }
+
+        /* Ambient thunder flash for text reveal */
+        .ambient-thunder {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59,130,246,0.6) 0%, rgba(59,130,246,0) 70%);
             opacity: 0;
-            transform: translateY(15px);
-            animation: fadeInTagline 0.6s ease-out 2.2s forwards;
+            animation: ambientFlash 0.8s ease-in-out 1.7s forwards;
         }
 
-        @keyframes fadeInTagline {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        @keyframes ambientFlash {
+            0% { opacity: 0; }
+            50% { opacity: 0.9; }
+            100% { opacity: 0; }
         }
 
-        /* Main Content */
         #main-content {
             padding: 4rem 2rem;
             max-width: 1000px;
@@ -187,6 +210,7 @@
 
     <div id="splash-screen">
         <div class="lightning-flash"></div>
+        <div class="ambient-thunder"></div>
         <div class="splash-content">
             <div class="logo-assembly">
                 <div class="shield-segment"></div>
@@ -195,8 +219,11 @@
                 <div class="shield-segment"></div>
                 <div class="logo-text">R</div>
             </div>
-            <div class="brand-name">WISE-HUB</div>
-            <div class="tagline">TRUST THE PROCESS</div>
+            
+            <div class="text-container">
+                <div class="brand-name">WISE-HUB</div>
+                <div class="tagline">TRUST THE PROCESS</div>
+            </div>
         </div>
     </div>
 
@@ -223,7 +250,7 @@
                     setTimeout(() => {
                         main.classList.add('visible');
                     }, 200);
-                }, 4800);
+                }, 4500);
             }
         });
     </script>

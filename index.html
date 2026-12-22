@@ -1,318 +1,939 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WISE-HUB — Smart Study Notes</title>
-    <style>
-        :root {
-            --bg-primary: #0A1628;
-            --bg-dashboard: #0B132B;
-            --text-primary: #F8FAFC;
-            --text-secondary: #94A3B8;
-            --accent-cyan: #06B6D4;
-            --accent-blue: #3B82F6;
-            --thunder-flash: rgba(255, 255, 255, 0.95);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WISE-HUB — Trust The Process</title>
+  <style>
+    :root {
+      --bg-primary: #0A1628;
+      --bg-dashboard: #0B132B;
+      --bg-card: #111D38;
+      --bg-card-hover: #162547;
+      --border: rgba(148, 163, 184, 0.18);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --accent-cyan: #06B6D4;
+      --accent-blue: #3B82F6;
+      --thunder-flash: rgba(224, 242, 254, 0.92);
+    }
 
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            overflow: hidden;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        /* 1. Empty Start & Splash */
-        #splash-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: var(--bg-primary);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
-        }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-dashboard);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-        /* 4. Thunder Flash */
-        .lightning-flash {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background-color: var(--thunder-flash);
-            opacity: 0;
-            pointer-events: none;
-            animation: thunderFlash 0.35s ease-in-out 2.2s forwards;
-        }
+    /* ================= SPLASH SCREEN ================= */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
 
-        @keyframes thunderFlash {
-            0% { opacity: 0; }
-            20% { opacity: 0.95; }
-            40% { opacity: 0.2; }
-            60% { opacity: 0.8; }
-            100% { opacity: 0; }
-        }
+    #splash.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-        .splash-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2rem;
-            position: relative;
-            z-index: 1;
-        }
+    .thunder-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--thunder-flash);
+      opacity: 0;
+      pointer-events: none;
+    }
 
-        /* 2. Shield Assembly */
-        .logo-assembly {
-            position: relative;
-            width: 150px;
-            height: 150px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+    .thunder-overlay.flash {
+      animation: thunderPulse 0.42s ease-out forwards;
+    }
 
-        .shield-segment {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(6, 182, 212, 0.15));
-            border: 1px solid rgba(192, 200, 212, 0.5);
-            opacity: 0;
-            animation: assemblePiece 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+    @keyframes thunderPulse {
+      0% { opacity: 0; }
+      18% { opacity: 0.95; }
+      40% { opacity: 0.15; }
+      65% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
 
-        .shield-segment:nth-child(1) { transform: translateY(-35px) scale(0.65); animation-delay: 0.6s; }
-        .shield-segment:nth-child(2) { transform: translateX(35px) translateY(-15px) scale(0.65); animation-delay: 0.85s; }
-        .shield-segment:nth-child(3) { transform: translateX(25px) translateY(30px) scale(0.65); animation-delay: 1.1s; }
-        .shield-segment:nth-child(4) { transform: translateX(-25px) translateY(30px) scale(0.65); animation-delay: 1.35s; }
-        .shield-segment:nth-child(5) { transform: translateX(-35px) translateY(-15px) scale(0.65); animation-delay: 1.6s; }
-        .shield-segment:nth-child(6) { transform: scale(0.7); animation-delay: 1.85s; }
+    .stage-assembly {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
 
-        @keyframes assemblePiece {
-            0% {
-                opacity: 0;
-                filter: blur(12px);
-                transform: scale(0.4);
-            }
-            100% {
-                opacity: 1;
-                transform: translate(0, 0) scale(1);
-                filter: blur(0px);
-            }
-        }
+    .stage-assembly.fade-out {
+      opacity: 0;
+      transform: scale(1.12);
+    }
 
-        /* 3. Metallic R */
-        .logo-text {
-            position: relative;
-            font-size: 3.5rem;
-            font-weight: 800;
-            color: #FFFFFF;
-            text-shadow: 0 0 35px rgba(59, 130, 246, 0.8);
-            opacity: 0;
-            transform: scale(0.3);
-            animation: emergeR 0.45s cubic-bezier(0.16, 1, 0.3, 1) 2.0s forwards;
-        }
+    .hex-svg {
+      width: 240px;
+      height: 240px;
+      overflow: visible;
+      filter: drop-shadow(0 0 18px rgba(6, 182, 212, 0.25));
+    }
 
-        @keyframes emergeR {
-            0% {
-                opacity: 0;
-                transform: scale(0.3);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
+    .hex-piece {
+      fill: rgba(17, 29, 56, 0.92);
+      stroke: var(--accent-cyan);
+      stroke-width: 2.2;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, fill 0.35s ease;
+    }
 
-        /* 5, 6, 7. Reveal & Thunder Flash */
-        .text-container {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.75rem;
-            opacity: 0;
-            transform: scale(0.9);
-            animation: revealText 0.6s ease-out 2.8s forwards;
-        }
+    .hex-piece.locked {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0deg) scale(1);
+      fill: rgba(59, 130, 246, 0.16);
+    }
 
-        @keyframes revealText {
-            0% {
-                opacity: 0;
-                transform: scale(0.85) translateY(15px);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
+    .monogram-r {
+      position: absolute;
+      font-size: 92px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #CBD5E1 38%, #06B6D4 72%, #3B82F6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: scale(2.8);
+      filter: drop-shadow(0 0 24px rgba(6, 182, 212, 0.65));
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+      user-select: none;
+    }
 
-        .brand-name {
-            font-size: 2.2rem;
-            font-weight: 800;
-            letter-spacing: 0.15em;
-            color: #F8FAFC;
-            text-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
-        }
+    .monogram-r.show {
+      opacity: 1;
+      transform: scale(1);
+    }
 
-        .tagline {
-            font-size: 1rem;
-            letter-spacing: 0.3em;
-            text-transform: uppercase;
-            color: var(--accent-cyan);
-            font-weight: 600;
-        }
+    .brand-reveal {
+      position: absolute;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
 
-        /* Main Dashboard (Navy theme) */
-        #main-content {
-            padding: 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-            opacity: 0;
-            transition: opacity 0.8s ease-in;
-            height: 100vh;
-            box-sizing: border-box;
-            background-color: var(--bg-dashboard);
-            overflow-y: auto;
-        }
+    .brand-reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-        #main-content.visible {
-            opacity: 1;
-            overflow: auto;
-        }
+    .brand-title {
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-shadow: 0 0 30px rgba(6, 182, 212, 0.35);
+    }
 
-        .nav-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-            padding-bottom: 1.5rem;
-            margin-bottom: 2rem;
-        }
+    .brand-tagline {
+      margin-top: 10px;
+      font-size: clamp(0.85rem, 2.2vw, 1.15rem);
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
 
-        .dashboard-title {
-            font-size: 1.5rem;
-            letter-spacing: 0.1em;
-            color: var(--accent-cyan);
-        }
+    .skip-btn {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 10000;
+      background: rgba(17, 29, 56, 0.85);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
 
-        .btn-replay {
-            background: transparent;
-            border: 1px solid var(--accent-blue);
-            color: var(--text-primary);
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
+    .skip-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
 
-        .btn-replay:hover {
-            background: var(--accent-blue);
-        }
+    /* ================= DASHBOARD ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 22, 40, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
 
-        .grid-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-        .card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            padding: 1.5rem;
-            border-radius: 8px;
-        }
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
 
-        .card h3 {
-            color: var(--accent-cyan);
-            margin-top: 0;
-        }
-    </style>
+    .brand-group h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-group span {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover, .btn.active {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.14);
+      color: #E0F2FE;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      border: none;
+      color: #061224;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(17, 29, 56, 0.95), rgba(10, 22, 40, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      max-width: 620px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.4rem;
+      color: var(--accent-cyan);
+    }
+
+    .stat-box span {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h3 {
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(6, 182, 212, 0.5);
+      background: var(--bg-card-hover);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
+    .card h4 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    pre {
+      background: #060D1A;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #E2E8F0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .request-list {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .request-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 500;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      padding: 24px;
+    }
+
+    .modal h3 {
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0F2942;
+      color: #E0F2FE;
+      border: 1px solid var(--accent-cyan);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 900;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
+  <!-- ================= SPLASH SCREEN ================= -->
+  <div id="splash" aria-hidden="true">
+    <div class="thunder-overlay" id="thunder"></div>
 
-    <!-- Startup Animation Screen -->
-    <div id="splash-screen">
-        <div class="lightning-flash"></div>
-        <div class="splash-content">
-            <div class="logo-assembly">
-                <div class="shield-segment"></div>
-                <div class="shield-segment"></div>
-                <div class="shield-segment"></div>
-                <div class="shield-segment"></div>
-                <div class="shield-segment"></div>
-                <div class="shield-segment"></div>
-                <div class="logo-text">R</div>
-            </div>
-            
-            <div class="text-container">
-                <div class="brand-name">WISE-HUB</div>
-                <div class="tagline">TRUST THE PROCESS</div>
-            </div>
+    <div class="stage-assembly" id="assembly">
+      <svg class="hex-svg" viewBox="-120 -120 240 240">
+        <polygon class="hex-piece" data-piece="0" points="0,-96 83,-48 0,0" />
+        <polygon class="hex-piece" data-piece="1" points="83,-48 83,48 0,0" />
+        <polygon class="hex-piece" data-piece="2" points="83,48 0,96 0,0" />
+        <polygon class="hex-piece" data-piece="3" points="0,96 -83,48 0,0" />
+        <polygon class="hex-piece" data-piece="4" points="-83,48 -83,-48 0,0" />
+        <polygon class="hex-piece" data-piece="5" points="-83,-48 0,-96 0,0" />
+      </svg>
+      <div class="monogram-r" id="monogramR">R</div>
+    </div>
+
+    <div class="brand-reveal" id="brandReveal">
+      <div class="brand-title">WISE-HUB</div>
+      <div class="brand-tagline">TRUST THE PROCESS</div>
+    </div>
+
+    <button class="skip-btn" id="skipBtn" type="button">Skip Intro</button>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="nav-wrap">
+      <div class="brand-group">
+        <h1>WISE-HUB</h1>
+        <span>TRUST THE PROCESS</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="#notes">Smart Notes</a>
+        <a class="btn" href="#labs">Lab Guides</a>
+        <a class="btn" href="#careers">Career Links</a>
+        <a class="btn" href="#requests">Request Notes</a>
+        <button class="btn btn-primary" id="replayBtn" type="button">Replay Animation</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN DASHBOARD ================= -->
+  <main>
+    <section class="hero">
+      <div>
+        <h2>Student Portal Dashboard</h2>
+        <p>Semester-wise Smart Notes, copyable Lab Guides, verified Career Links, and local note requests — all in one place.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-box">
+          <strong id="notesCount">0</strong>
+          <span>Notes</span>
         </div>
+        <div class="stat-box">
+          <strong id="bookmarkCount">0</strong>
+          <span>Bookmarked</span>
+        </div>
+        <div class="stat-box">
+          <strong id="requestCount">0</strong>
+          <span>Requests</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SMART NOTES -->
+    <section id="notes">
+      <div class="section-head">
+        <h3>Smart Notes</h3>
+        <div class="controls">
+          <input id="noteSearch" type="search" placeholder="Search subject or topic..." />
+          <select id="semFilter">
+            <option value="all">All Semesters</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+          </select>
+          <button class="btn" id="bookmarkFilterBtn" type="button">Bookmarks Only</button>
+        </div>
+      </div>
+      <div class="grid" id="notesGrid"></div>
+    </section>
+
+    <!-- LAB GUIDES -->
+    <section id="labs">
+      <div class="section-head">
+        <h3>Lab Guides</h3>
+        <div class="controls">
+          <select id="langFilter">
+            <option value="all">All Languages</option>
+            <option value="C">C</option>
+            <option value="Java">Java</option>
+            <option value="Python">Python</option>
+            <option value="SQL">SQL</option>
+            <option value="Web">Web</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="labsGrid"></div>
+    </section>
+
+    <!-- CAREER LINKS -->
+    <section id="careers">
+      <div class="section-head">
+        <h3>Career Links</h3>
+      </div>
+      <div class="grid" id="careersGrid"></div>
+    </section>
+
+    <!-- REQUEST FORM -->
+    <section id="requests">
+      <div class="section-head">
+        <h3>Request Notes / Lab Material</h3>
+      </div>
+      <form class="card" id="requestForm">
+        <div class="form-grid">
+          <input id="reqName" type="text" placeholder="Your Name" required />
+          <input id="reqSubject" type="text" placeholder="Subject / Topic (e.g. OS Deadlocks)" required />
+          <select id="reqSem">
+            <option value="Sem 1">Sem 1</option>
+            <option value="Sem 2">Sem 2</option>
+            <option value="Sem 3">Sem 3</option>
+            <option value="Sem 4">Sem 4</option>
+            <option value="Sem 5">Sem 5</option>
+          </select>
+        </div>
+        <textarea id="reqDetails" rows="3" placeholder="Any specific unit, question bank, or lab program needed?"></textarea>
+        <div class="card-actions">
+          <button class="btn btn-primary" type="submit">Submit Request</button>
+        </div>
+      </form>
+      <div class="request-list" id="requestList"></div>
+    </section>
+  </main>
+
+  <!-- PREVIEW MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div class="card-actions">
+        <button class="btn btn-primary" id="closeModalBtn" type="button">Close</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Main Dashboard -->
-    <div id="main-content">
-        <header class="nav-header">
-            <div class="dashboard-title">WISE-HUB DASHBOARD</div>
-            <button class="btn-replay" onclick="replayAnimation()">Replay Animation</button>
-        </header>
+  <div class="toast" id="toast"></div>
 
-        <section class="grid-cards">
-            <div class="card">
-                <h3>Smart Notes</h3>
-                <p>Semester-wise notes, search, and bookmarks.</p>
+  <script>
+    const NOTES_DATA = [
+      { id: "n1", sem: "1", subject: "Programming in C", topic: "Pointers, Arrays & Memory", summary: "Covers pointer arithmetic, dynamic allocation with malloc/calloc, and 2D array traversal." },
+      { id: "n2", sem: "2", subject: "Data Structures", topic: "Trees, Graphs & Traversals", summary: "BFS, DFS, AVL rotations, binary search trees, and shortest path intuition." },
+      { id: "n3", sem: "3", subject: "Operating Systems", topic: "CPU Scheduling & Deadlocks", summary: "FCFS, SJF, Round Robin, Banker's algorithm, and Coffman deadlock conditions." },
+      { id: "n4", sem: "4", subject: "DBMS", topic: "Normalization & ACID SQL", summary: "1NF to BCNF decomposition, ER modeling, indexing, joins, and transactions." },
+      { id: "n5", sem: "5", subject: "Computer Networks", topic: "TCP/IP, Routing & DNS", summary: "3-way handshake, congestion control, subnetting, and HTTP/TLS lifecycle." }
+    ];
+
+    const LABS_DATA = [
+      { id: "l1", lang: "C", title: "Binary Search (Iterative)", code: `int binary_search(int a[], int n, int key) {\n  int l = 0, r = n - 1;\n  while (l <= r) {\n    int m = l + (r - l) / 2;\n    if (a[m] == key) return m;\n    if (a[m] < key) l = m + 1; else r = m - 1;\n  }\n  return -1;\n}` },
+      { id: "l2", lang: "Java", title: "Reverse String Builder", code: `String rev = new StringBuilder(input).reverse().toString();\nSystem.out.println(rev);` },
+      { id: "l3", lang: "Python", title: "DFS Graph Traversal", code: `def dfs(graph, node, seen=None):\n    if seen is None: seen = set()\n    seen.add(node)\n    for nxt in graph.get(node, []):\n        if nxt not in seen: dfs(graph, nxt, seen)\n    return seen` },
+      { id: "l4", lang: "SQL", title: "Top Scorers Join", code: `SELECT s.name, m.marks\nFROM students s JOIN marks m ON s.id = m.student_id\nORDER BY m.marks DESC LIMIT 5;` },
+      { id: "l5", lang: "Web", title: "Fetch JSON Helper", code: `async function loadJSON(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error("Network error");\n  return res.json();\n}` }
+    ];
+
+    const CAREERS_DATA = [
+      { title: "GitHub Student Developer Pack", desc: "Free developer tools, cloud credits, and learning resources.", url: "https://education.github.com/pack" },
+      { title: "roadmap.sh", desc: "Role-based and skill-based roadmaps for CS & software tracks.", url: "https://roadmap.sh" },
+      { title: "freeCodeCamp", desc: "Hands-on coding certifications and project practice.", url: "https://www.freecodecamp.org" },
+      { title: "NPTEL", desc: "Semester-aligned university courses and certifications.", url: "https://nptel.ac.in" }
+    ];
+
+    const STORAGE_KEYS = {
+      bookmarks: "wisehub_bookmarks_v1",
+      requests: "wisehub_requests_v1",
+      seenSplash: "wisehub_splash_seen_v1"
+    };
+
+    let bookmarks = JSON.parse(localStorage.getItem(STORAGE_KEYS.bookmarks) || "[]");
+    let requests = JSON.parse(localStorage.getItem(STORAGE_KEYS.requests) || "[]");
+    let onlyBookmarks = false;
+    let splashTimers = [];
+
+    const toastEl = document.getElementById("toast");
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function updateStats() {
+      document.getElementById("notesCount").textContent = NOTES_DATA.length;
+      document.getElementById("bookmarkCount").textContent = bookmarks.length;
+      document.getElementById("requestCount").textContent = requests.length;
+    }
+
+    /* ================= SPLASH ENGINE ================= */
+    function clearSplashTimers() {
+      splashTimers.forEach(clearTimeout);
+      splashTimers = [];
+    }
+
+    function finishSplash() {
+      clearSplashTimers();
+      sessionStorage.setItem(STORAGE_KEYS.seenSplash, "1");
+      document.getElementById("splash").classList.add("done");
+    }
+
+    function runSplashSequence() {
+      clearSplashTimers();
+      const splash = document.getElementById("splash");
+      const thunder = document.getElementById("thunder");
+      const assembly = document.getElementById("assembly");
+      const monogramR = document.getElementById("monogramR");
+      const brandReveal = document.getElementById("brandReveal");
+      const pieces = [...document.querySelectorAll(".hex-piece")];
+
+      splash.classList.remove("done");
+      thunder.classList.remove("flash");
+      assembly.classList.remove("fade-out");
+      monogramR.classList.remove("show");
+      brandReveal.classList.remove("show");
+
+      // Random off-center launch vectors (Mark 42 fly-in feel)
+      const offsets = [
+        [260, -240, 65],
+        [320, 40, -55],
+        [220, 260, 80],
+        [-280, 230, -75],
+        [-330, -30, 50],
+        [-210, -260, -85]
+      ];
+      pieces.forEach((p, i) => {
+        p.classList.remove("locked");
+        const [dx, dy, rot] = offsets[i % offsets.length];
+        p.style.transition = "none";
+        p.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(0.75)`;
+        p.style.opacity = "0";
+      });
+
+      // Stage 1: 0.5s dark screen -> Stage 2: Pieces snap in one by one
+      splashTimers.push(setTimeout(() => {
+        pieces.forEach((p, i) => {
+          splashTimers.push(setTimeout(() => {
+            p.style.transition = "transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, fill 0.35s ease";
+            p.classList.add("locked");
+          }, i * 110));
+        });
+      }, 500));
+
+      // Stage 3: Metallic R zooms into center
+      splashTimers.push(setTimeout(() => {
+        monogramR.classList.add("show");
+      }, 1320));
+
+      // Stage 4: Thunder flash
+      splashTimers.push(setTimeout(() => {
+        thunder.classList.add("flash");
+      }, 1820));
+
+      // Stage 5: Fade out shield & R
+      splashTimers.push(setTimeout(() => {
+        assembly.classList.add("fade-out");
+      }, 2250));
+
+      // Stage 6: WISE-HUB & TRUST THE PROCESS emerge
+      splashTimers.push(setTimeout(() => {
+        brandReveal.classList.add("show");
+      }, 2680));
+
+      // Stage 7: Smooth transition to dashboard
+      splashTimers.push(setTimeout(() => {
+        finishSplash();
+      }, 3950));
+    }
+
+    /* ================= RENDERERS ================= */
+    function renderNotes() {
+      const q = document.getElementById("noteSearch").value.trim().toLowerCase();
+      const sem = document.getElementById("semFilter").value;
+      const grid = document.getElementById("notesGrid");
+
+      const list = NOTES_DATA.filter(n => {
+        const matchSem = sem === "all" || n.sem === sem;
+        const matchQ = !q || `${n.subject} ${n.topic} ${n.summary}`.toLowerCase().includes(q);
+        const matchBm = !onlyBookmarks || bookmarks.includes(n.id);
+        return matchSem && matchQ && matchBm;
+      });
+
+      grid.innerHTML = list.length ? list.map(n => {
+        const saved = bookmarks.includes(n.id);
+        return `
+          <article class="card">
+            <div>
+              <span class="badge">SEM ${n.sem}</span>
+              <h4>${n.subject}</h4>
+              <p><strong>${n.topic}</strong> — ${n.summary}</p>
             </div>
-            <div class="card">
-                <h3>Lab Guides</h3>
-                <p>C, Java, Python, SQL & Web Tech snippets.</p>
+            <div class="card-actions">
+              <button class="btn" type="button" onclick="openPreview('${n.id}')">Preview</button>
+              <button class="btn ${saved ? "active" : ""}" type="button" onclick="toggleBookmark('${n.id}')">
+                ${saved ? "Bookmarked" : "Bookmark"}
+              </button>
             </div>
-            <div class="card">
-                <h3>Career Links</h3>
-                <p>Free portals and internship resources.</p>
-            </div>
-        </section>
-    </div>
+          </article>
+        `;
+      }).join("") : `<p style="color:var(--text-secondary)">No matching notes found.</p>`;
+    }
 
-    <script>
-        function runIntro() {
-            const hasSeenIntro = sessionStorage.getItem('introShown');
-            const splash = document.getElementById('splash-screen');
-            const main = document.getElementById('main-content');
+    function openPreview(id) {
+      const n = NOTES_DATA.find(item => item.id === id);
+      if (!n) return;
+      document.getElementById("modalTitle").textContent = `Sem ${n.sem} • ${n.subject}`;
+      document.getElementById("modalBody").textContent = `${n.topic} — ${n.summary}`;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
 
-            if (hasSeenIntro) {
-                splash.style.display = 'none';
-                document.documentElement.style.overflow = 'auto';
-                main.classList.add('visible');
-            } else {
-                sessionStorage.setItem('introShown', 'true');
-                setTimeout(() => {
-                    splash.style.transform = 'translateY(-100%)';
-                    document.documentElement.style.overflow = 'auto';
-                    setTimeout(() => {
-                        main.classList.add('visible');
-                    }, 500);
-                }, 5500);
-            }
-        }
+    function toggleBookmark(id) {
+      if (bookmarks.includes(id)) {
+        bookmarks = bookmarks.filter(x => x !== id);
+        showToast("Removed from bookmarks");
+      } else {
+        bookmarks.push(id);
+        showToast("Bookmarked");
+      }
+      localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(bookmarks));
+      updateStats();
+      renderNotes();
+    }
 
-        function replayAnimation() {
-            sessionStorage.removeItem('introShown');
-            window.location.reload();
-        }
+    function renderLabs() {
+      const lang = document.getElementById("langFilter").value;
+      const grid = document.getElementById("labsGrid");
+      const list = LABS_DATA.filter(l => lang === "all" || l.lang === lang);
 
-        window.addEventListener('DOMContentLoaded', runIntro);
-    </script>
+      grid.innerHTML = list.map(l => `
+        <article class="card">
+          <div>
+            <span class="badge">${l.lang}</span>
+            <h4>${l.title}</h4>
+            <pre><code>${escapeHtml(l.code)}</code></pre>
+          </div>
+          <div class="card-actions">
+            <button class="btn" type="button" onclick="copyCode('${l.id}')">Copy Code</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function copyCode(id) {
+      const lab = LABS_DATA.find(x => x.id === id);
+      if (!lab) return;
+      navigator.clipboard?.writeText(lab.code);
+      showToast(`${lab.title} copied!`);
+    }
+
+    function renderCareers() {
+      document.getElementById("careersGrid").innerHTML = CAREERS_DATA.map(c => `
+        <article class="card">
+          <div>
+            <span class="badge">VERIFIED</span>
+            <h4>${c.title}</h4>
+            <p>${c.desc}</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="${c.url}" target="_blank" rel="noopener noreferrer">Open Portal</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderRequests() {
+      const wrap = document.getElementById("requestList");
+      if (!requests.length) {
+        wrap.innerHTML = `<p style="color:var(--text-secondary)">No requests saved yet.</p>`;
+        return;
+      }
+      wrap.innerHTML = requests.map((r, idx) => `
+        <div class="request-item">
+          <div>
+            <strong>${escapeHtml(r.subject)}</strong> (${escapeHtml(r.sem)}) — <span style="color:var(--text-secondary)">${escapeHtml(r.name)}</span>
+            ${r.details ? `<div style="color:var(--text-secondary);font-size:0.84rem;margin-top:2px;">${escapeHtml(r.details)}</div>` : ""}
+          </div>
+          <button class="btn" type="button" onclick="deleteRequest(${idx})">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteRequest(idx) {
+      requests.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEYS.requests, JSON.stringify(requests));
+      updateStats();
+      renderRequests();
+      showToast("Request removed");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    /* ================= EVENTS ================= */
+    document.getElementById("skipBtn").addEventListener("click", finishSplash);
+    document.getElementById("replayBtn").addEventListener("click", runSplashSequence);
+    document.getElementById("noteSearch").addEventListener("input", renderNotes);
+    document.getElementById("semFilter").addEventListener("change", renderNotes);
+    document.getElementById("langFilter").addEventListener("change", renderLabs);
+
+    document.getElementById("bookmarkFilterBtn").addEventListener("click", (e) => {
+      onlyBookmarks = !onlyBookmarks;
+      e.currentTarget.classList.toggle("active", onlyBookmarks);
+      renderNotes();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    });
+
+    document.getElementById("requestForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      requests.unshift({
+        name: document.getElementById("reqName").value.trim(),
+        subject: document.getElementById("reqSubject").value.trim(),
+        sem: document.getElementById("reqSem").value,
+        details: document.getElementById("reqDetails").value.trim()
+      });
+      localStorage.setItem(STORAGE_KEYS.requests, JSON.stringify(requests));
+      e.target.reset();
+      updateStats();
+      renderRequests();
+      showToast("Request saved locally");
+    });
+
+    // Init
+    updateStats();
+    renderNotes();
+    renderLabs();
+    renderCareers();
+    renderRequests();
+    runSplashSequence();
+  </script>
 </body>
 </html>
+

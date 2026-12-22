@@ -6,7 +6,7 @@
   <title>WISE-HUB — Trust The Process</title>
   <style>
     :root {
-      --bg-primary: #0A1628;
+      --bg-primary: #07101F;
       --bg-dashboard: #0B132B;
       --bg-card: #111D38;
       --bg-modal: #0F1B33;
@@ -15,6 +15,7 @@
       --text-secondary: #94A3B8;
       --accent-cyan: #06B6D4;
       --accent-blue: #3B82F6;
+      --arc-core: #E0F7FF;
     }
 
     * {
@@ -39,78 +40,104 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, #112442 0%, var(--bg-primary) 72%);
+      background: radial-gradient(circle at center, #102647 0%, var(--bg-primary) 72%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.45s ease;
     }
 
     #splash.done {
       opacity: 0;
-      visibility: hidden;
       pointer-events: none;
+    }
+
+    #splash.hidden {
+      display: none;
     }
 
     .thunder-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(125,211,252,0.55) 45%, rgba(6,182,212,0.18) 100%);
+      background: radial-gradient(circle at center, rgba(255,255,255,0.95) 0%, rgba(125,211,252,0.55) 45%, rgba(6,182,212,0.18) 100%);
       opacity: 0;
       pointer-events: none;
-      z-index: 40;
+      z-index: 45;
     }
 
     .thunder-overlay.flash {
-      animation: thunderStrike 0.42s ease-out forwards;
+      animation: thunderFlash 0.42s ease-out forwards;
     }
 
-    @keyframes thunderStrike {
+    @keyframes thunderFlash {
       0% { opacity: 0; }
-      14% { opacity: 0.95; }
-      28% { opacity: 0.12; }
-      48% { opacity: 0.85; }
-      72% { opacity: 0.25; }
+      15% { opacity: 0.96; }
+      32% { opacity: 0.14; }
+      55% { opacity: 0.85; }
       100% { opacity: 0; }
     }
 
     .stage {
       position: relative;
-      width: 310px;
-      height: 310px;
+      width: 320px;
+      height: 320px;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 15;
-      transition: opacity 0.45s ease, filter 0.45s ease;
+      transition: opacity 0.35s ease, filter 0.35s ease;
     }
 
     .stage.dim {
-      opacity: 0.14;
+      opacity: 0.1;
       filter: blur(2px);
+    }
+
+    .arc-reactor-glow {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 0%, #38BDF8 45%, rgba(6,182,212,0) 75%);
+      box-shadow: 0 0 36px 14px rgba(56, 189, 248, 0.85), 0 0 80px 30px rgba(6, 182, 212, 0.45);
+      opacity: 0;
+      transform: scale(0.2);
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    .arc-reactor-glow.burst {
+      animation: arcBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes arcBurst {
+      0% { opacity: 0; transform: scale(0.2); }
+      35% { opacity: 1; transform: scale(2.8); }
+      70% { opacity: 0.7; transform: scale(1.7); }
+      100% { opacity: 0.25; transform: scale(1.1); }
     }
 
     .geo-svg {
       position: absolute;
-      width: 270px;
-      height: 270px;
+      width: 280px;
+      height: 280px;
       overflow: visible;
       pointer-events: none;
     }
 
     .geo-piece {
-      fill: rgba(17, 29, 56, 0.82);
+      fill: rgba(17, 29, 56, 0.86);
       stroke: var(--accent-cyan);
       stroke-width: 2;
       stroke-linejoin: round;
       opacity: 0;
-      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+      transition: transform 0.58s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
     }
 
     .geo-piece.cone-piece {
-      fill: rgba(59, 130, 246, 0.22);
+      fill: rgba(59, 130, 246, 0.28);
       stroke: #7DD3FC;
     }
 
@@ -121,7 +148,7 @@
 
     .metallic-r {
       position: absolute;
-      font-size: 82px;
+      font-size: 86px;
       font-weight: 900;
       line-height: 1;
       letter-spacing: -0.04em;
@@ -130,15 +157,25 @@
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.75));
       opacity: 0;
-      transform: translate(0, -240px) scale(1.65) rotate(-14deg);
-      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-      z-index: 25;
+      transform: translate(0, -260px) scale(1.75);
+      transition: transform 0.36s cubic-bezier(0.12, 0.9, 0.25, 1), opacity 0.18s ease;
+      z-index: 28;
       pointer-events: none;
     }
 
-    .metallic-r.fly-in {
+    .metallic-r.impact {
       opacity: 1;
-      transform: translate(0, 12px) scale(1) rotate(0deg);
+      transform: translate(0, 10px) scale(1);
+      animation: rElectricImpact 0.55s ease-out forwards;
+    }
+
+    @keyframes rElectricImpact {
+      0% { transform: translate(0, 10px) scale(1.16); filter: drop-shadow(0 0 38px #FFFFFF); }
+      18% { transform: translate(-6px, 8px) scale(0.98); filter: drop-shadow(0 0 28px #38BDF8); }
+      36% { transform: translate(6px, 12px) scale(1.03); filter: drop-shadow(0 0 34px #06B6D4); }
+      55% { transform: translate(-3px, 10px) scale(0.99); filter: drop-shadow(0 0 24px #7DD3FC); }
+      75% { transform: translate(2px, 10px) scale(1.01); filter: drop-shadow(0 0 20px #38BDF8); }
+      100% { transform: translate(0, 10px) scale(1); filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.8)); }
     }
 
     .brand-reveal {
@@ -146,11 +183,11 @@
       text-align: center;
       opacity: 0;
       transform: translateY(14px) scale(0.95);
-      transition: opacity 0.45s ease, transform 0.45s ease;
-      z-index: 30;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      z-index: 35;
       background: rgba(15, 27, 51, 0.96);
       border: 1.5px solid var(--accent-cyan);
-      box-shadow: 0 0 32px rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 36px rgba(6, 182, 212, 0.42);
       border-radius: 14px;
       padding: 24px 34px;
       pointer-events: none;
@@ -178,20 +215,6 @@
       font-weight: 700;
     }
 
-    .skip-btn {
-      position: fixed;
-      bottom: 22px;
-      right: 18px;
-      z-index: 50;
-      background: rgba(17, 29, 56, 0.9);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
     /* ================= APP DASHBOARD ================= */
     .app-shell {
       display: flex;
@@ -199,6 +222,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      position: relative;
+      z-index: 1;
     }
 
     header {
@@ -223,7 +248,7 @@
       padding: 18px 16px 40px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       max-width: 960px;
       width: 100%;
       margin: 0 auto;
@@ -250,16 +275,14 @@
       padding: 18px;
       color: var(--text-primary);
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      pointer-events: auto;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .card:active {
       transform: scale(0.98);
-    }
-
-    .card:hover {
       border-color: var(--accent-cyan);
-      background: #162547;
     }
 
     .badge {
@@ -284,26 +307,15 @@
       line-height: 1.45;
     }
 
-    .btn {
-      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
-      color: #050E1D;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
     /* ================= MODAL / DRAWER ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 1000;
+      z-index: 5000;
       padding: 14px;
     }
 
@@ -331,10 +343,10 @@
     }
 
     .close-btn {
-      background: rgba(148, 163, 184, 0.18);
+      background: rgba(148, 163, 184, 0.2);
       color: var(--text-primary);
       border: none;
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
@@ -348,7 +360,7 @@
     }
 
     .item-row {
-      background: rgba(17, 29, 56, 0.9);
+      background: rgba(17, 29, 56, 0.92);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -378,15 +390,17 @@
     <div class="thunder-overlay" id="thunder"></div>
 
     <div class="stage" id="stage">
+      <div class="arc-reactor-glow" id="arcGlow"></div>
+
       <svg class="geo-svg" viewBox="-140 -140 280 280">
-        <!-- 1. Rectangle base -->
+        <!-- Rectangle base -->
         <rect class="geo-piece" id="gRect" x="-86" y="-22" width="172" height="96" rx="8" />
-        <!-- 2. Left triangle -->
-        <polygon class="geo-piece" id="gTriLeft" points="-86,-22 -122,74 -86,74" />
-        <!-- 3. Right triangle -->
-        <polygon class="geo-piece" id="gTriRight" points="86,-22 122,74 86,74" />
-        <!-- 4. Cone shape (apex + curved base arc) -->
-        <path class="geo-piece cone-piece" id="gCone" d="M 0,-122 L -74,-22 A 74,18 0 0,0 74,-22 Z" />
+        <!-- Left triangle -->
+        <polygon class="geo-piece" id="gTriLeft" points="-86,-22 -124,74 -86,74" />
+        <!-- Right triangle -->
+        <polygon class="geo-piece" id="gTriRight" points="86,-22 124,74 86,74" />
+        <!-- Cone shape -->
+        <path class="geo-piece cone-piece" id="gCone" d="M 0,-124 L -76,-22 A 76,18 0 0,0 76,-22 Z" />
       </svg>
 
       <div class="metallic-r" id="metallicR">R</div>
@@ -396,22 +410,20 @@
       <div class="brand-title">WISE-HUB</div>
       <div class="brand-sub">TRUST THE PROCESS</div>
     </div>
-
-    <button class="skip-btn" id="skipBtn" type="button">Skip</button>
   </div>
 
   <!-- APP SHELL -->
   <div class="app-shell">
     <header>
       <strong>WISE-HUB</strong>
-      <button class="btn" id="replayBtn" type="button">Replay</button>
+      <span style="font-size:0.76rem;color:var(--accent-cyan);font-weight:700;">APP READY</span>
     </header>
 
     <div class="app-body">
       <button class="card" type="button" data-module="portal">
         <span class="badge">STUDENT PORTAL</span>
         <h3>Welcome to WISE-HUB</h3>
-        <p>Tap any module card to open notes, lab programs, career links, or requests.</p>
+        <p>Tap any card to open notes, lab guides, career links, or requests.</p>
       </button>
 
       <div class="card-grid">
@@ -511,10 +523,10 @@
     };
 
     const PIECE_STARTS = {
-      gRect: "translate(0px, 320px) rotate(12deg)",
-      gTriLeft: "translate(-360px, 140px) rotate(-45deg)",
-      gTriRight: "translate(360px, 140px) rotate(45deg)",
-      gCone: "translate(0px, -360px) rotate(-18deg)"
+      gRect: "translate(0px, 340px) rotate(14deg)",
+      gTriLeft: "translate(-380px, 160px) rotate(-48deg)",
+      gTriRight: "translate(380px, 160px) rotate(48deg)",
+      gCone: "translate(0px, -380px) rotate(-20deg)"
     };
 
     let timers = [];
@@ -525,7 +537,9 @@
 
     function finishSplash() {
       clearTimers();
-      document.getElementById("splash").classList.add("done");
+      const splash = document.getElementById("splash");
+      splash.classList.add("done");
+      setTimeout(() => splash.classList.add("hidden"), 450);
     }
 
     function triggerSplash() {
@@ -533,14 +547,16 @@
 
       const splash = document.getElementById("splash");
       const stage = document.getElementById("stage");
+      const arcGlow = document.getElementById("arcGlow");
       const rEl = document.getElementById("metallicR");
       const thunder = document.getElementById("thunder");
       const brand = document.getElementById("brandReveal");
       const pieces = Array.from(document.querySelectorAll(".geo-piece"));
 
-      splash.classList.remove("done");
+      splash.classList.remove("hidden", "done");
       stage.classList.remove("dim");
-      rEl.classList.remove("fly-in");
+      arcGlow.classList.remove("burst");
+      rEl.classList.remove("impact");
       brand.classList.remove("show");
       thunder.classList.remove("flash");
 
@@ -551,39 +567,45 @@
         el.style.transform = PIECE_STARTS[el.id] || "translate(0, 0)";
       });
 
-      // 1. Rectangle, left triangle, right triangle, and cone assemble into place
+      // 1. Cone + triangles + rectangle converge to center
       const order = ["gRect", "gTriLeft", "gTriRight", "gCone"];
       timers.push(setTimeout(() => {
         order.forEach((id, idx) => {
           const el = document.getElementById(id);
           if (!el) return;
           timers.push(setTimeout(() => {
-            el.style.transition = "transform 0.62s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease";
+            el.style.transition = "transform 0.56s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease";
             el.classList.add("locked");
-          }, idx * 120));
+          }, idx * 90));
         });
-      }, 120));
+      }, 100));
 
-      // 2. Metallic 'R' flies into center
+      // 2. Arc Reactor bright center burst when connected
       timers.push(setTimeout(() => {
-        rEl.classList.add("fly-in");
-      }, 860));
+        void arcGlow.offsetWidth;
+        arcGlow.classList.add("burst");
+      }, 640));
 
-      // 3. Dim geometry, thunder flash, reveal WISE-HUB / TRUST THE PROCESS
+      // 3. Metallic 'R' strikes center with electric glow & vibration
       timers.push(setTimeout(() => {
-        stage.classList.add("dim");
+        rEl.classList.add("impact");
+      }, 960));
+
+      // 4. Thunder flash + dim + WISE-HUB / TRUST THE PROCESS
+      timers.push(setTimeout(() => {
         void thunder.offsetWidth;
         thunder.classList.add("flash");
-      }, 1720));
+        stage.classList.add("dim");
+      }, 1680));
 
       timers.push(setTimeout(() => {
         brand.classList.add("show");
-      }, 1960));
+      }, 1920));
 
-      // 4. Enter dashboard
+      // 5. Enter dashboard cleanly
       timers.push(setTimeout(() => {
         finishSplash();
-      }, 3480));
+      }, 3350));
     }
 
     // Modal controls
@@ -607,6 +629,7 @@
 
         const text = document.createElement("div");
         text.style.fontSize = "0.86rem";
+        text.style.whiteSpace = "pre-wrap";
         text.textContent = item.label;
 
         const btn = document.createElement("button");
@@ -644,8 +667,6 @@
       if (e.target === backdrop) closeModule();
     });
 
-    document.getElementById("skipBtn").addEventListener("click", finishSplash);
-    document.getElementById("replayBtn").addEventListener("click", triggerSplash);
     window.addEventListener("load", triggerSplash);
   </script>
 </body>

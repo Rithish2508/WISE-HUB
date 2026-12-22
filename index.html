@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WISE-HUB — Trust The Process</title>
   <style>
     :root {
@@ -80,13 +80,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.5s ease;
       z-index: 10;
     }
 
     .assembly-container.fade-out {
       opacity: 0;
-      transform: scale(1.1);
     }
 
     .hex-svg {
@@ -119,15 +118,13 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       opacity: 0;
-      transform: scale(2.5);
       filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.6));
-      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+      transition: opacity 0.35s ease;
       user-select: none;
     }
 
     .monogram-r.show {
       opacity: 1;
-      transform: scale(1);
     }
 
     .brand-reveal {
@@ -702,7 +699,7 @@
       document.getElementById("requestCount").textContent = requests.length;
     }
 
-    /* ================= IRCN MAN SPLASH SEQUENCE ================= */
+    /* ================= IRCN MAN SPLASH SEQUENCE ================= -->
     function startSplash() {
       splashTimers.forEach(clearTimeout);
       splashTimers = [];
@@ -720,7 +717,7 @@
       monogramR.classList.remove("show");
       brandReveal.classList.remove("show");
 
-      // Fly-in vectors from off-screen (Mark 42 assemble feel)
+      // Fly-in vectors from off-screen
       const flightPaths = [
         [240, -260], [320, 30], [200, 260],
         [-240, 240], [-340, -20], [-220, -250]
@@ -730,7 +727,7 @@
         p.classList.remove("locked");
         const [x, y] = flightPaths[idx % flightPaths.length];
         p.style.transition = "none";
-        p.style.transform = `translate(${x}px, ${y}px) scale(0.6)`;
+        p.style.transform = `translate(${x}px, ${y}px)`;
         p.style.opacity = "0";
       });
 
@@ -744,7 +741,7 @@
         });
       }, 500));
 
-      // Metallic R zooms into center
+      // Metallic R reveals in center
       splashTimers.push(setTimeout(() => {
         monogramR.classList.add("show");
       }, 1300));
@@ -776,7 +773,7 @@
       document.getElementById("splash").classList.add("done");
     }
 
-    /* ================= RENDER DEFS ================= */
+    /* ================= RENDER DEFS ================= -->
     function renderNotes() {
       const q = document.getElementById("noteSearch").value.trim().toLowerCase();
       const sem = document.getElementById("semFilter").value;
@@ -892,7 +889,7 @@
       showToast("Request cleared");
     }
 
-    /* ================= EVENTS ================= */
+    /* ================= EVENTS ================= -->
     document.getElementById("skipBtn").addEventListener("click", finishSplash);
     document.getElementById("replayBtn").addEventListener("click", startSplash);
     document.getElementById("noteSearch").addEventListener("input", renderNotes);

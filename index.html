@@ -1,38 +1,42 @@
-<!DOCTYPE<html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WISE-HUB — Trust The Process</title>
   <style>
     :root {
       --bg-primary: #0A1628;
       --bg-dashboard: #0B132B;
       --bg-card: #111D38;
-      --bg-card-hover: #162547;
       --border: rgba(148, 163, 184, 0.18);
       --text-primary: #F8FAFC;
       --text-secondary: #94A3B8;
       --accent-cyan: #06B6D4;
       --accent-blue: #3B82F6;
-      --thunder-flash: rgba(224, 242, 254, 0.95);
+      --thunder: rgba(224, 242, 254, 0.92);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    body {
+    html, body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-dashboard);
       color: var(--text-primary);
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* ================= SPLASH ANIMATION ================= */
+    /* ================= SPLASH & INTRO ================= */
     #splash {
       position: fixed;
       inset: 0;
@@ -42,6 +46,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       transition: opacity 0.6s ease, visibility 0.6s ease;
     }
 
@@ -54,105 +59,106 @@
     .thunder-overlay {
       position: absolute;
       inset: 0;
-      background: var(--thunder-flash);
+      background: var(--thunder);
       opacity: 0;
       pointer-events: none;
-      z-index: 20;
+      z-index: 30;
     }
 
     .thunder-overlay.flash {
-      animation: thunderPulse 0.4s ease-out forwards;
+      animation: thunderFlash 0.38s ease-out forwards;
     }
 
-    @keyframes thunderPulse {
+    @keyframes thunderFlash {
       0% { opacity: 0; }
-      18% { opacity: 0.95; }
-      40% { opacity: 0.1; }
-      65% { opacity: 0.8; }
+      18% { opacity: 0.92; }
+      38% { opacity: 0.12; }
+      60% { opacity: 0.85; }
       100% { opacity: 0; }
     }
 
-    .assembly-container {
+    .assembly-box {
       position: relative;
       width: 240px;
-      height: 240px;
+      height: 160px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.5s ease;
-      z-index: 10;
+      z-index: 15;
     }
 
-    .assembly-container.fade-out {
+    /* 4 rectangular parts flying in to lock around center */
+    .rect-part {
+      position: absolute;
+      width: 112px;
+      height: 72px;
+      background: rgba(17, 29, 56, 0.92);
+      border: 1.5px solid var(--accent-cyan);
+      border-radius: 6px;
       opacity: 0;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.22);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
     }
 
-    .hex-svg {
-      width: 220px;
-      height: 220px;
-      overflow: visible;
-      filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.3));
-    }
+    .rect-part.p1 { top: 4px; left: 4px; transform: translate(-240px, -160px); }
+    .rect-part.p2 { top: 4px; right: 4px; transform: translate(240px, -160px); }
+    .rect-part.p3 { bottom: 4px; left: 4px; transform: translate(-240px, 160px); }
+    .rect-part.p4 { bottom: 4px; right: 4px; transform: translate(240px, 160px); }
 
-    .hex-piece {
-      fill: rgba(17, 29, 56, 0.85);
-      stroke: var(--accent-cyan);
-      stroke-width: 2;
-      opacity: 0;
-      transform-origin: center;
-      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, fill 0.35s ease;
-    }
-
-    .hex-piece.locked {
+    .rect-part.locked {
       opacity: 1;
-      transform: translate(0, 0) rotate(0deg) scale(1);
-      fill: rgba(59, 130, 246, 0.2);
+      transform: translate(0, 0);
     }
 
     .monogram-r {
       position: absolute;
-      font-size: 84px;
+      font-size: 62px;
       font-weight: 900;
       background: linear-gradient(135deg, #FFFFFF 0%, #3B82F6 50%, #06B6D4 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       opacity: 0;
-      filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.6));
+      filter: drop-shadow(0 0 16px rgba(6, 182, 212, 0.65));
       transition: opacity 0.35s ease;
-      user-select: none;
+      z-index: 20;
     }
 
     .monogram-r.show {
       opacity: 1;
     }
 
-    .brand-reveal {
+    .brand-box {
       position: absolute;
       text-align: center;
       opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 15;
+      transform: scale(0.96);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      z-index: 25;
+      background: rgba(17, 29, 56, 0.96);
+      border: 1.5px solid var(--accent-cyan);
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.32);
+      border-radius: 12px;
+      padding: 24px 36px;
     }
 
-    .brand-reveal.show {
+    .brand-box.show {
       opacity: 1;
-      transform: translateY(0);
+      transform: scale(1);
     }
 
     .brand-title {
-      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-size: clamp(1.6rem, 6vw, 2.2rem);
       font-weight: 900;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: var(--text-primary);
-      text-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
+      text-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
     }
 
     .brand-tagline {
       margin-top: 8px;
-      font-size: clamp(0.85rem, 2vw, 1.1rem);
-      letter-spacing: 0.38em;
+      font-size: 0.8rem;
+      letter-spacing: 0.34em;
       text-transform: uppercase;
       color: var(--accent-cyan);
       font-weight: 700;
@@ -161,201 +167,70 @@
     .skip-btn {
       position: fixed;
       bottom: 24px;
-      right: 24px;
-      z-index: 100;
+      right: 20px;
+      z-index: 40;
       background: rgba(17, 29, 56, 0.85);
       color: var(--text-secondary);
       border: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 8px 16px;
       border-radius: 9999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       cursor: pointer;
-      backdrop-filter: blur(8px);
     }
 
-    /* ================= MOBILE-FIRST DASHBOARD ================= */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(10, 22, 40, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-wrap {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 14px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-logo strong {
-      font-size: 1.25rem;
-      letter-spacing: 0.12em;
-    }
-
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .nav-btn {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      text-decoration: none;
-      min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .nav-btn:hover {
-      background: rgba(6, 182, 212, 0.12);
-      border-color: var(--accent-cyan);
-    }
-
-    .nav-btn.primary {
-      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
-      border: none;
-      color: #050E1D;
-      font-weight: 600;
-    }
-
-    main {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px 16px 60px;
-    }
-
-    .hero-banner {
-      background: linear-gradient(135deg, rgba(17, 29, 56, 0.95), rgba(10, 22, 40, 0.95));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 24px;
+    /* ================= APP DASHBOARD ================= */
+    .app-shell {
       display: flex;
       flex-direction: column;
-      gap: 18px;
-    }
-
-    @media (min-width: 768px) {
-      .hero-banner {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .hero-text h1 {
-      font-size: clamp(1.4rem, 4vw, 2rem);
-      margin-bottom: 6px;
-    }
-
-    .hero-text p {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      line-height: 1.5;
-    }
-
-    .dashboard-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
       width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
 
-    @media (min-width: 768px) {
-      .dashboard-stats {
-        width: auto;
-      }
-    }
-
-    .stat-card {
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .stat-card strong {
-      display: block;
-      font-size: 1.3rem;
-      color: var(--accent-cyan);
-    }
-
-    .stat-card span {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-
-    section {
-      margin-top: 32px;
-    }
-
-    .section-header {
+    header {
+      background: rgba(10, 22, 40, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      flex-shrink: 0;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      align-items: center;
     }
 
-    .section-header h2 {
-      font-size: 1.3rem;
-      letter-spacing: 0.02em;
+    header strong {
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
     }
 
-    .filter-group {
+    .app-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 16px 36px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
     }
 
-    input, select, textarea {
-      background: var(--bg-card);
+    .section-title {
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
       color: var(--text-primary);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
-      min-height: 44px;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent-cyan);
+      margin-top: 8px;
     }
 
     .card-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
+      gap: 12px;
     }
 
     @media (min-width: 640px) {
       .card-grid {
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-template-columns: repeat(2, 1fr);
       }
     }
 
@@ -363,18 +238,14 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      padding: 16px;
     }
 
     .card-badge {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 9999px;
       background: rgba(6, 182, 212, 0.15);
       color: var(--accent-cyan);
@@ -382,545 +253,167 @@
     }
 
     .card h3 {
-      font-size: 1.1rem;
+      font-size: 1.02rem;
       margin-bottom: 4px;
     }
 
     .card p {
-      font-size: 0.9rem;
       color: var(--text-secondary);
+      font-size: 0.88rem;
       line-height: 1.45;
     }
 
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    pre {
-      background: #060B14;
-      border: 1px solid var(--border);
+    .btn {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #050E1D;
+      border: none;
+      padding: 8px 14px;
       border-radius: 8px;
-      padding: 12px;
-      overflow-x: auto;
-      font-size: 0.8rem;
-      color: #E2E8F0;
-    }
-
-    .form-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .form-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .request-list {
-      margin-top: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .request-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.9rem;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 9, 18, 0.8);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 500;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 540px;
-      padding: 24px;
-    }
-
-    .modal h3 {
-      margin-bottom: 8px;
-    }
-
-    .modal p {
-      color: var(--text-secondary);
-      margin-bottom: 20px;
-      line-height: 1.5;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #0D263B;
-      color: #E0F2FE;
-      border: 1px solid var(--accent-cyan);
-      padding: 10px 18px;
-      border-radius: 9999px;
-      font-size: 0.88rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.25s ease;
-      z-index: 1000;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- ================= LOADERS & SPLASH SCREEN ================= -->
+  <!-- SPLASH & INTRO -->
   <div id="splash">
     <div class="thunder-overlay" id="thunder"></div>
 
-    <div class="assembly-container" id="assembly">
-      <svg class="hex-svg" viewBox="-120 -120 240 240">
-        <polygon class="hex-piece" data-index="0" points="0,-96 83,-48 0,0" />
-        <polygon class="hex-piece" data-index="1" points="83,-48 83,48 0,0" />
-        <polygon class="hex-piece" data-index="2" points="83,48 0,96 0,0" />
-        <polygon class="hex-piece" data-index="3" points="0,96 -83,48 0,0" />
-        <polygon class="hex-piece" data-index="4" points="-83,48 -83,-48 0,0" />
-        <polygon class="hex-piece" data-index="5" points="-83,-48 0,-96 0,0" />
-      </svg>
+    <div class="assembly-box" id="assemblyBox">
+      <div class="rect-part p1" id="p1"></div>
+      <div class="rect-part p2" id="p2"></div>
+      <div class="rect-part p3" id="p3"></div>
+      <div class="rect-part p4" id="p4"></div>
       <div class="monogram-r" id="monogramR">R</div>
     </div>
 
-    <div class="brand-reveal" id="brandReveal">
+    <div class="brand-box" id="brandBox">
       <div class="brand-title">WISE-HUB</div>
       <div class="brand-tagline">TRUST THE PROCESS</div>
     </div>
 
-    <button class="skip-btn" id="skipBtn" type="button">Skip Intro</button>
+    <button class="skip-btn" id="skipBtn" type="button">Skip</button>
   </div>
 
-  <!-- ================= STICKY HEADER ================= -->
-  <header>
-    <div class="nav-wrap">
-      <div class="brand-logo">
-        <strong>WISE-HUB</strong>
-      </div>
-      <div class="nav-links">
-        <a class="nav-btn" href="#notes">Notes</a>
-        <a class="nav-btn" href="#labs">Labs</a>
-        <a class="nav-btn" href="#careers">Careers</a>
-        <a class="nav-btn primary" id="replayBtn" type="button">Replay Intro</a>
-      </div>
-    </div>
-  </header>
+  <!-- APP SHELL -->
+  <div class="app-shell">
+    <header>
+      <strong>WISE-HUB</strong>
+      <button class="btn" id="replayBtn" type="button">Replay</button>
+    </header>
 
-  <!-- ================= MAIN CONTENT ================= -->
-  <main>
-    <div class="hero-banner">
-      <div class="hero-text">
-        <h1>Student Portal</h1>
-        <p>Your centralized hub for semester study notes, copyable lab programs, verified career roadmaps, and instant material requests.</p>
+    <div class="app-body">
+      <div class="card">
+        <span class="card-badge">STUDENT PORTAL</span>
+        <h3>Welcome to WISE-HUB</h3>
+        <p>Semester notes, lab programs, and verified career resources in one clean app view.</p>
       </div>
-      <div class="dashboard-stats">
-        <div class="stat-card">
-          <strong id="notesCount">0</strong>
-          <span>Notes</span>
-        </div>
-        <div class="stat-card">
-          <strong id="bookmarkCount">0</strong>
-          <span>Saved</span>
-        </div>
-        <div class="stat-card">
-          <strong id="requestCount">0</strong>
-          <span>Requests</span>
-        </div>
-      </div>
-    </div>
 
-    <!-- NOTES SECTION -->
-    <section id="notes">
-      <div class="section-header">
-        <h2>Smart Notes</h2>
-        <div class="filter-group">
-          <input id="noteSearch" type="search" placeholder="Search subject..." />
-          <select id="semFilter">
-            <option value="all">All Semesters</option>
-            <option value="1">Sem 1</option>
-            <option value="2">Sem 2</option>
-            <option value="3">Sem 3</option>
-            <option value="4">Sem 4</option>
-            <option value="5">Sem 5</option>
-          </select>
+      <h2 class="section-title">Quick Modules</h2>
+      <div class="card-grid">
+        <div class="card">
+          <span class="card-badge">NOTES</span>
+          <h3>Smart Notes</h3>
+          <p>Organized semester-wise study materials and key exam topics.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">LABS</span>
+          <h3>Lab Guides</h3>
+          <p>Clean C, Java, Python, and SQL programs ready for practice.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">CAREERS</span>
+          <h3>Career Links</h3>
+          <p>Verified roadmaps, GitHub Student Pack, and coding portals.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">REQUESTS</span>
+          <h3>Request Materials</h3>
+          <p>Ask for specific unit notes or lab records anytime.</p>
         </div>
       </div>
-      <div class="card-grid" id="notesGrid"></div>
-    </section>
-
-    <!-- LAB GUIDES -->
-    <section id="labs">
-      <div class="section-header">
-        <h2>Lab Guides</h2>
-        <div class="filter-group">
-          <select id="langFilter">
-            <option value="all">All Languages</option>
-            <option value="C">C</option>
-            <option value="Java">Java</option>
-            <option value="Python">Python</option>
-            <option value="SQL">SQL</option>
-            <option value="Web">Web</option>
-          </select>
-        </div>
-      </div>
-      <div class="card-grid" id="labsGrid"></div>
-    </section>
-
-    <!-- CAREER LINKS -->
-    <section id="careers">
-      <div class="section-header">
-        <h2>Career Links</h2>
-      </div>
-      <div class="card-grid" id="careersGrid"></div>
-    </section>
-
-    <!-- REQUEST SECTION -->
-    <section id="requests">
-      <div class="section-header">
-        <h2>Request Materials</h2>
-      </div>
-      <form class="form-box" id="requestForm">
-        <div class="form-grid">
-          <input id="reqName" type="text" placeholder="Your Name" required />
-          <input id="reqSubject" type="text" placeholder="Subject / Topic" required />
-        </div>
-        <div class="form-grid">
-          <select id="reqSem">
-            <option value="Sem 1">Semester 1</option>
-            <option value="Sem 2">Semester 2</option>
-            <option value="Sem 3">Semester 3</option>
-            <option value="Sem 4">Semester 4</option>
-            <option value="Sem 5">Semester 5</option>
-          </select>
-          <input id="reqDetails" type="text" placeholder="Specific notes, unit, or lab info..." />
-        </div>
-        <div>
-          <button class="nav-btn primary" type="submit" style="width: 100%;">Submit Request</button>
-        </div>
-      </form>
-      <div class="request-list" id="requestList"></div>
-    </section>
-  </main>
-
-  <!-- MODAL -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-      <h3 id="modalTitle"></h3>
-      <p id="modalBody"></p>
-      <button class="nav-btn primary" id="closeModal" style="width: 100%;">Close</button>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
-
-  <!-- ================= JAVASCRIPT ================= -->
   <script>
-    const NOTES = [
-      { id: "n1", sem: "1", subject: "Programming in C", topic: "Pointers & Arrays", summary: "Covers pointer arithmetic, dynamic memory, and 2D matrix manipulation." },
-      { id: "n2", sem: "2", subject: "Data Structures", topic: "Trees & Graphs", summary: "BST, AVL balance rotations, graph BFS/DFS traversals, and shortest path." },
-      { id: "n3", sem: "3", subject: "Operating Systems", topic: "Scheduling & Deadlocks", summary: "FCFS, Round Robin, Banker's Algorithm, and Coffman synchronization rules." },
-      { id: "n4", sem: "4", subject: "DBMS", topic: "Normalization & SQL", summary: "1NF to BCNF decomposition, relational algebra, and ACID compliance." },
-      { id: "n5", sem: "5", subject: "Computer Networks", topic: "TCP/IP & Routing", summary: "3-way handshake, OSI model, subnet masking, and HTTP/HTTPS flow." }
-    ];
-
-    const LABS = [
-      { id: "l1", lang: "C", title: "Binary Search", code: "int binarySearch(int arr[], int l, int r, int x) {\n  while (l <= r) {\n    int m = l + (r - l) / 2;\n    if (arr[m] == x) return m;\n    if (arr[m] < x) l = m + 1; else r = m - 1;\n  }\n  return -1;\n}" },
-      { id: "l2", lang: "Java", title: "String Reverser", code: "String input = \"WISE\";\nString rev = new StringBuilder(input).reverse().toString();" },
-      { id: "l3", lang: "Python", title: "DFS Graph", code: "def dfs(visited, graph, node):\n    if node not in visited:\n        print(node)\n        visited.add(node)\n        for neighbour in graph[node]: dfs(visited, graph, neighbour)" },
-      { id: "l4", lang: "SQL", title: "Top Records", code: "SELECT student_name, mark FROM exam_results ORDER BY mark DESC LIMIT 5;" },
-      { id: "l5", lang: "Web", title: "Fetch API", code: "async function getData(url) {\n  const response = await fetch(url);\n  return response.json();\n}" }
-    ];
-
-    const CAREERS = [
-      { title: "GitHub Student Pack", desc: "Free cloud credits, pro accounts, and dev tools.", url: "https://education.github.com/pack" },
-      { title: "roadmap.sh", desc: "Step-by-step path for full-stack and engineering tracks.", url: "https://roadmap.sh" },
-      { title: "freeCodeCamp", desc: "Interactive coding certifications and projects.", url: "https://www.freecodecamp.org" }
-    ];
-
-    let bookmarks = JSON.parse(localStorage.getItem("wisehub_bookmarks") || "[]");
-    let requests = JSON.parse(localStorage.getItem("wisehub_requests") || "[]");
     let splashTimers = [];
 
-    const toastEl = document.getElementById("toast");
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(this._timeout);
-      this._timeout = setTimeout(() => toastEl.classList.remove("show"), 2000);
-    }
-
-    function updateStats() {
-      document.getElementById("notesCount").textContent = NOTES.length;
-      document.getElementById("bookmarkCount").textContent = bookmarks.length;
-      document.getElementById("requestCount").textContent = requests.length;
-    }
-
-    /* ================= IRCN MAN SPLASH SEQUENCE ================= */
-    function startSplash() {
+    function clearSplashTimers() {
       splashTimers.forEach(clearTimeout);
       splashTimers = [];
-
-      const splash = document.getElementById("splash");
-      const thunder = document.getElementById("thunder");
-      const assembly = document.getElementById("assembly");
-      const monogramR = document.getElementById("monogramR");
-      const brandReveal = document.getElementById("brandReveal");
-      const pieces = [...document.querySelectorAll(".hex-piece")];
-
-      splash.classList.remove("done");
-      thunder.classList.remove("flash");
-      assembly.classList.remove("fade-out");
-      monogramR.classList.remove("show");
-      brandReveal.classList.remove("show");
-
-      // Fly-in vectors from off-screen
-      const flightPaths = [
-        [240, -260], [320, 30], [200, 260],
-        [-240, 240], [-340, -20], [-220, -250]
-      ];
-
-      pieces.forEach((p, idx) => {
-        p.classList.remove("locked");
-        const [x, y] = flightPaths[idx % flightPaths.length];
-        p.style.transition = "none";
-        p.style.transform = `translate(${x}px, ${y}px)`;
-        p.style.opacity = "0";
-      });
-
-      // 0.5s dark start -> Hex pieces snap in
-      splashTimers.push(setTimeout(() => {
-        pieces.forEach((p, idx) => {
-          splashTimers.push(setTimeout(() => {
-            p.style.transition = "transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease";
-            p.classList.add("locked");
-          }, idx * 110));
-        });
-      }, 500));
-
-      // Metallic R reveals in center
-      splashTimers.push(setTimeout(() => {
-        monogramR.classList.add("show");
-      }, 1300));
-
-      // Thunder flash
-      splashTimers.push(setTimeout(() => {
-        thunder.classList.add("flash");
-      }, 1800));
-
-      // Fade shield
-      splashTimers.push(setTimeout(() => {
-        assembly.classList.add("fade-out");
-      }, 2250));
-
-      // Reveal brand
-      splashTimers.push(setTimeout(() => {
-        brandReveal.classList.add("show");
-      }, 2700));
-
-      // Done
-      splashTimers.push(setTimeout(() => {
-        finishSplash();
-      }, 3900));
     }
 
     function finishSplash() {
-      splashTimers.forEach(clearTimeout);
-      splashTimers = [];
+      clearSplashTimers();
       document.getElementById("splash").classList.add("done");
     }
 
-    /* ================= RENDER DEFS ================= */
-    function renderNotes() {
-      const q = document.getElementById("noteSearch").value.trim().toLowerCase();
-      const sem = document.getElementById("semFilter").value;
-      const grid = document.getElementById("notesGrid");
+    function triggerSplash() {
+      clearSplashTimers();
 
-      const filtered = NOTES.filter(n => {
-        const matchesSem = sem === "all" || n.sem === sem;
-        const matchesQ = !q || `${n.subject} ${n.topic} ${n.summary}`.toLowerCase().includes(q);
-        return matchesSem && matchesQ;
+      const splash = document.getElementById("splash");
+      const parts = [
+        document.getElementById("p1"),
+        document.getElementById("p2"),
+        document.getElementById("p3"),
+        document.getElementById("p4")
+      ];
+      const monogram = document.getElementById("monogramR");
+      const thunder = document.getElementById("thunder");
+      const brandBox = document.getElementById("brandBox");
+
+      splash.classList.remove("done");
+      monogram.classList.remove("show");
+      brandBox.classList.remove("show");
+      thunder.classList.remove("flash");
+
+      parts.forEach((p) => {
+        p.style.opacity = "";
+        p.classList.remove("locked");
       });
 
-      grid.innerHTML = filtered.length ? filtered.map(n => {
-        const isSaved = bookmarks.includes(n.id);
-        return `
-          <div class="card">
-            <div>
-              <span class="card-badge">SEMESTER ${n.sem}</span>
-              <h3>${n.subject}</h3>
-              <p><strong>${n.topic}</strong>: ${n.summary}</p>
-            </div>
-            <div class="card-actions">
-              <button class="nav-btn" onclick="openPreview('${n.id}')">Preview</button>
-              <button class="nav-btn" onclick="toggleBookmark('${n.id}')">${isSaved ? "Saved" : "Save"}</button>
-            </div>
-          </div>
-        `;
-      }).join("") : `<p style="color:var(--text-secondary)">No matching notes.</p>`;
+      // 1. Fly in rectangular pieces to center
+      splashTimers.push(setTimeout(() => {
+        parts.forEach((p, idx) => {
+          splashTimers.push(setTimeout(() => {
+            p.classList.add("locked");
+          }, idx * 100));
+        });
+      }, 200));
+
+      // 2. Show 'R' in center
+      splashTimers.push(setTimeout(() => {
+        monogram.classList.add("show");
+      }, 850));
+
+      // 3. First thunder flash
+      splashTimers.push(setTimeout(() => {
+        thunder.classList.add("flash");
+      }, 1250));
+
+      // 4. Hide assembly, show WISE-HUB rectangle box after 0.5s
+      splashTimers.push(setTimeout(() => {
+        monogram.classList.remove("show");
+        parts.forEach((p) => { p.style.opacity = "0"; });
+        thunder.classList.remove("flash");
+      }, 1650));
+
+      splashTimers.push(setTimeout(() => {
+        brandBox.classList.add("show");
+        thunder.classList.add("flash");
+      }, 2150));
+
+      // 5. Enter app dashboard
+      splashTimers.push(setTimeout(() => {
+        finishSplash();
+      }, 3600));
     }
 
-    function toggleBookmark(id) {
-      if (bookmarks.includes(id)) {
-        bookmarks = bookmarks.filter(x => x !== id);
-      } else {
-        bookmarks.push(id);
-      }
-      localStorage.setItem("wisehub_bookmarks", JSON.stringify(bookmarks));
-      updateStats();
-      renderNotes();
-      showToast("Bookmarks updated");
-    }
-
-    function openPreview(id) {
-      const n = NOTES.find(x => x.id === id);
-      if (!n) return;
-      document.getElementById("modalTitle").textContent = `Sem ${n.sem} - ${n.subject}`;
-      document.getElementById("modalBody").textContent = `${n.topic}: ${n.summary}`;
-      document.getElementById("modalOverlay").classList.add("open");
-    }
-
-    function renderLabs() {
-      const lang = document.getElementById("langFilter").value;
-      const grid = document.getElementById("labsGrid");
-      const filtered = LABS.filter(l => lang === "all" || l.lang === lang);
-
-      grid.innerHTML = filtered.map(l => `
-        <div class="card">
-          <div>
-            <span class="card-badge">${l.lang}</span>
-            <h3>${l.title}</h3>
-            <pre><code>${l.code}</code></pre>
-          </div>
-          <div class="card-actions">
-            <button class="nav-btn" onclick="copyCode('${l.id}')">Copy Snippet</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function copyCode(id) {
-      const l = LABS.find(x => x.id === id);
-      if (!l) return;
-      navigator.clipboard?.writeText(l.code);
-      showToast("Code copied to clipboard!");
-    }
-
-    function renderCareers() {
-      document.getElementById("careersGrid").innerHTML = CAREERS.map(c => `
-        <div class="card">
-          <div>
-            <span class="card-badge">VERIFIED</span>
-            <h3>${c.title}</h3>
-            <p>${c.desc}</p>
-          </div>
-          <div class="card-actions">
-            <a class="nav-btn" href="${c.url}" target="_blank">Open Resource</a>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderRequests() {
-      const wrap = document.getElementById("requestList");
-      if (!requests.length) {
-        wrap.innerHTML = `<p style="color:var(--text-secondary)">No requests made yet.</p>`;
-        return;
-      }
-      wrap.innerHTML = requests.map((r, i) => `
-        <div class="request-item">
-          <div>
-            <strong>${r.subject}</strong> (${r.sem}) — <span style="color:var(--text-secondary)">${r.name}</span>
-            ${r.details ? `<div style="font-size:0.82rem; color:var(--text-secondary); margin-top:4px;">${r.details}</div>` : ""}
-          </div>
-          <button class="nav-btn" onclick="removeRequest(${i})">Clear</button>
-        </div>
-      `).join("");
-    }
-
-    function removeRequest(idx) {
-      requests.splice(idx, 1);
-      localStorage.setItem("wisehub_requests", JSON.stringify(requests));
-      updateStats();
-      renderRequests();
-      showToast("Request cleared");
-    }
-
-    /* ================= EVENTS ================= */
     document.getElementById("skipBtn").addEventListener("click", finishSplash);
-    document.getElementById("replayBtn").addEventListener("click", startSplash);
-    document.getElementById("noteSearch").addEventListener("input", renderNotes);
-    document.getElementById("semFilter").addEventListener("change", renderNotes);
-    document.getElementById("langFilter").addEventListener("change", renderLabs);
-
-    document.getElementById("closeModal").addEventListener("click", () => {
-      document.getElementById("modalOverlay").classList.remove("open");
-    });
-
-    document.getElementById("requestForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      requests.unshift({
-        name: document.getElementById("reqName").value.trim(),
-        subject: document.getElementById("reqSubject").value.trim(),
-        sem: document.getElementById("reqSem").value,
-        details: document.getElementById("reqDetails").value.trim()
-      });
-      localStorage.setItem("wisehub_requests", JSON.stringify(requests));
-      e.target.reset();
-      updateStats();
-      renderRequests();
-      showToast("Request logged!");
-    });
-
-    // Init
-    updateStats();
-    renderNotes();
-    renderLabs();
-    renderCareers();
-    renderRequests();
-    startSplash();
+    document.getElementById("replayBtn").addEventListener("click", triggerSplash);
+    window.addEventListener("load", triggerSplash);
   </script>
 </body>
 </html>
